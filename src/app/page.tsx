@@ -733,6 +733,8 @@ export default function Home() {
                   </p>
                 </div>
               </>
+            ) : activePage === "Transactions" ? (
+              <TransactionsPage />
             ) : (
               <div className="flex min-h-[65vh] items-center justify-center">
                 <div className="max-w-md rounded-2xl border border-[#26364B] bg-[#111C2E] p-8 text-center">
