@@ -1,0 +1,40 @@
+import type { CaseRecord } from "@/types/domain";
+
+export const cases: CaseRecord[] = [
+  {
+    id: "CASE-031",
+    title: "Rapid fund movement review",
+    summary: "Review a synthetic sequence of incoming transfers and subsequent fund movement.",
+    status: "In Review",
+    priority: "Critical",
+    assignedTo: "Demo Investigator",
+    createdAt: "2026-12-04 13:45:00",
+    updatedAt: "2026-12-04 14:14:00",
+    relatedAlertIds: ["ALT-2048"],
+    relatedEntityIds: ["WAL-1024", "WAL-1088", "WAL-1102"],
+  },
+  {
+    id: "CASE-032",
+    title: "Circular transfer pattern review",
+    summary: "Inspect a possible synthetic transfer loop connecting four wallet records.",
+    status: "Open",
+    priority: "High",
+    assignedTo: "Demo Investigator",
+    createdAt: "2026-12-04 13:20:00",
+    updatedAt: "2026-12-04 13:54:00",
+    relatedAlertIds: ["ALT-2047"],
+    relatedEntityIds: ["WAL-0872", "WAL-1024", "WAL-1045"],
+  },
+  {
+    id: "CASE-029",
+    title: "Agent activity review",
+    summary: "Review synthetic agent-mediated cash activity and related wallet records.",
+    status: "Open",
+    priority: "Medium",
+    assignedTo: "Demo Investigator",
+    createdAt: "2026-12-03 16:10:00",
+    updatedAt: "2026-12-04 12:48:00",
+    relatedAlertIds: ["ALT-2045"],
+    relatedEntityIds: ["WAL-0641", "WAL-1091"],
+  },
+];
