@@ -1,12 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import cytoscape, { type Core } from "cytoscape";
+import cytoscape, { type Core, type Layouts } from "cytoscape";
 import { Eye, EyeOff, LocateFixed, Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import type { NetworkExplorerEdge, NetworkExplorerNode } from "@/data/mock/network-graph";
 
 export type HighlightMode = "direct" | "suspicious" | "pattern" | "path" | "none";
 const EMPTY_IDS = new Set<string>();
+const COSE_LAYOUT_OPTIONS = {
+  name: "cose" as const,
+  animate: false,
+  fit: true,
+  padding: 46,
+  nodeRepulsion: 12000,
+  idealEdgeLength: 145,
+  edgeElasticity: 80,
+  gravity: 0.18,
+  randomize: false,
+};
 
 export function NetworkGraphCanvas({
   nodes,
@@ -39,11 +50,13 @@ export function NetworkGraphCanvas({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
+  const activeLayoutRef = useRef<Layouts | null>(null);
   const onNodeSelectRef = useRef(onNodeSelect);
   const [expandedState, setExpandedState] = useState<{ key: number; ids: Set<string> }>({ key: 0, ids: EMPTY_IDS });
   const expandedIds = expandedState.key === resetKey ? expandedState.ids : EMPTY_IDS;
   const [edgeHint, setEdgeHint] = useState("");
   const [graphReady, setGraphReady] = useState(false);
+  const [containerSizeReady, setContainerSizeReady] = useState(false);
   const [labelsVisible, setLabelsVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const initialPositions = useMemo(() => new Map(nodes.map((node, index) => {
@@ -79,17 +92,34 @@ export function NetworkGraphCanvas({
   }, []);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+    const checkSize = () => {
+      if (container.clientWidth > 0 && container.clientHeight > 0) setContainerSizeReady(true);
+    };
+    const initialSizeFrame = requestAnimationFrame(checkSize);
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(checkSize);
+      observer.observe(container);
+      return () => { cancelAnimationFrame(initialSizeFrame); observer.disconnect(); };
+    }
+    window.addEventListener("resize", checkSize);
+    return () => { cancelAnimationFrame(initialSizeFrame); window.removeEventListener("resize", checkSize); };
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !containerSizeReady || cyRef.current) return;
     if (!nodes.length) {
       const readyFrame = requestAnimationFrame(() => setGraphReady(true));
       return () => cancelAnimationFrame(readyFrame);
     }
+    let disposed = false;
     const cy = cytoscape({
-      container: containerRef.current,
+      container,
       elements,
       minZoom: 0.25,
       maxZoom: 2.8,
-      wheelSensitivity: 0.2,
       userZoomingEnabled: true,
       userPanningEnabled: true,
       boxSelectionEnabled: false,
@@ -119,7 +149,8 @@ export function NetworkGraphCanvas({
         { selector: "edge.pattern-edge", style: { "line-color": "#a78bfa", "target-arrow-color": "#c4b5fd", opacity: 1, "z-index": 15 } },
         { selector: ":selected", style: { "overlay-opacity": 0.18 } },
       ],
-      layout: { name: "cose", animate: !reducedMotion, animationDuration: reducedMotion ? 0 : 420, fit: true, padding: 46, nodeRepulsion: 12000, idealEdgeLength: 145, edgeElasticity: 80, gravity: 0.18, randomize: false },
+      // Start from supplied positions; run the force layout below so cleanup can stop it.
+      layout: { name: "preset", fit: true, padding: 46 },
     });
     cyRef.current = cy;
     cy.on("tap", "node", (event) => onNodeSelectRef.current(event.target.id()));
@@ -139,23 +170,37 @@ export function NetworkGraphCanvas({
     const resizeFrame = { id: 0 };
     const resizeGraph = () => {
       if (resizeFrame.id) cancelAnimationFrame(resizeFrame.id);
-      resizeFrame.id = requestAnimationFrame(() => { cy.resize(); resizeFrame.id = 0; });
+      resizeFrame.id = requestAnimationFrame(() => { resizeFrame.id = 0; if (!disposed && cyRef.current === cy) cy.resize(); });
     };
     const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resizeGraph);
-    resizeObserver?.observe(containerRef.current);
+    resizeObserver?.observe(container);
     if (!resizeObserver) window.addEventListener("resize", resizeGraph);
     let readyTimer = 0;
-    cy.one("layoutstop", () => setGraphReady(true));
-    readyTimer = window.setTimeout(() => setGraphReady(true), 900);
+    readyTimer = window.setTimeout(() => {
+      if (!disposed && cyRef.current === cy) setGraphReady(true);
+    }, 900);
+    const layout = cy.layout(COSE_LAYOUT_OPTIONS);
+    activeLayoutRef.current = layout;
+    layout.one("layoutstop", () => {
+      if (!disposed && cyRef.current === cy) setGraphReady(true);
+      if (activeLayoutRef.current === layout) activeLayoutRef.current = null;
+    });
+    layout.run();
     return () => {
+      disposed = true;
       resizeObserver?.disconnect();
       if (!resizeObserver) window.removeEventListener("resize", resizeGraph);
       if (resizeFrame.id) cancelAnimationFrame(resizeFrame.id);
       window.clearTimeout(readyTimer);
+      if (activeLayoutRef.current) {
+        activeLayoutRef.current.stop();
+        activeLayoutRef.current = null;
+      }
+      cy.stop(true);
       cy.destroy();
-      cyRef.current = null;
+      if (cyRef.current === cy) cyRef.current = null;
     };
-  }, [edges, elements, nodes, reducedMotion]);
+  }, [containerSizeReady, edges, elements, nodes]);
 
   useEffect(() => {
     const cy = cyRef.current;
@@ -207,12 +252,20 @@ export function NetworkGraphCanvas({
   useEffect(() => {
     if (!resetKey || !cyRef.current) return;
     const cy = cyRef.current;
+    activeLayoutRef.current?.stop();
+    activeLayoutRef.current = null;
+    cy.stop(true);
     nodes.forEach((node) => {
       const position = initialPositions.get(node.id);
       if (position) cy.getElementById(node.id).position(position);
     });
-    cy.layout({ name: "cose", animate: !reducedMotion, animationDuration: reducedMotion ? 0 : 420, fit: true, padding: 46, nodeRepulsion: 12000, idealEdgeLength: 145, edgeElasticity: 80, gravity: 0.18, randomize: false }).run();
-  }, [initialPositions, nodes, reducedMotion, resetKey]);
+    const layout = cy.layout(COSE_LAYOUT_OPTIONS);
+    activeLayoutRef.current = layout;
+    layout.one("layoutstop", () => {
+      if (cyRef.current === cy && activeLayoutRef.current === layout) activeLayoutRef.current = null;
+    });
+    layout.run();
+  }, [initialPositions, nodes, resetKey]);
 
   const selectedHiddenNeighbors = selectedNodeId ? new Set(edges.filter((edge) => (edge.source === selectedNodeId || edge.target === selectedNodeId) && !visibleNodeIds.has(edge.source === selectedNodeId ? edge.target : edge.source) && !expandedIds.has(edge.source === selectedNodeId ? edge.target : edge.source) && !highlightedNodeIds.has(edge.source === selectedNodeId ? edge.target : edge.source)).map((edge) => edge.source === selectedNodeId ? edge.target : edge.source)).size : 0;
   const zoom = (amount: number) => cyRef.current?.zoom({ level: cyRef.current.zoom() * amount, renderedPosition: { x: cyRef.current.width() / 2, y: cyRef.current.height() / 2 } });
