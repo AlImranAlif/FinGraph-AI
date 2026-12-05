@@ -8,7 +8,7 @@
   --border: #27364b;
   --foreground: #f1f5f9;
   --secondary-text: #94a3b8;
-  --muted-text: #64748b;
+  --muted-text: #8b9bb0;
   --accent: #2dd4bf;
   --warning: #f59e0b;
   --critical: #ef4444;
@@ -28,11 +28,48 @@
   --border: #cbd5e1;
   --foreground: #0f172a;
   --secondary-text: #475569;
-  --muted-text: #64748b;
+  --muted-text: #5f6b7a;
   --accent: #0f766e;
   --warning: #b45309;
   --critical: #b91c1c;
   --focus-ring: rgb(15 118 110 / 65%);
+}
+
+:root[data-theme="light"] .fg-badge-risk-low,
+:root[data-theme="light"] .fg-badge-status-completed { color: #0f766e; }
+:root[data-theme="light"] .fg-badge-risk-medium,
+:root[data-theme="light"] .fg-badge-status-pending { color: #92400e; }
+:root[data-theme="light"] .fg-badge-risk-high { color: #c2410c; }
+:root[data-theme="light"] .fg-badge-risk-critical,
+:root[data-theme="light"] .fg-badge-status-flagged { color: #b91c1c; }
+
+:root[data-theme="light"] .text-teal-100,
+:root[data-theme="light"] .text-teal-200,
+:root[data-theme="light"] .text-teal-300,
+:root[data-theme="light"] .text-teal-400 { color: #0f766e; }
+:root[data-theme="light"] .text-emerald-200,
+:root[data-theme="light"] .text-emerald-300,
+:root[data-theme="light"] .text-emerald-400 { color: #047857; }
+:root[data-theme="light"] .text-blue-300 { color: #1d4ed8; }
+:root[data-theme="light"] .text-sky-200,
+:root[data-theme="light"] .text-sky-300 { color: #0369a1; }
+:root[data-theme="light"] .text-amber-100,
+:root[data-theme="light"] .text-amber-200,
+:root[data-theme="light"] .text-amber-300 { color: #92400e; }
+:root[data-theme="light"] .text-orange-300,
+:root[data-theme="light"] .text-orange-400 { color: #c2410c; }
+:root[data-theme="light"] .text-red-200,
+:root[data-theme="light"] .text-red-300,
+:root[data-theme="light"] .text-rose-200,
+:root[data-theme="light"] .text-rose-300 { color: #b91c1c; }
+:root[data-theme="light"] .text-violet-200,
+:root[data-theme="light"] .text-violet-300 { color: #6d28d9; }
+
+:root[data-theme="light"] .recharts-cartesian-axis-tick-value,
+:root[data-theme="light"] .recharts-pie-label-text,
+:root[data-theme="light"] .recharts-legend-item-text {
+  fill: #475569 !important;
+  color: #475569 !important;
 }
 
 @theme inline {
@@ -109,10 +146,12 @@ textarea:disabled {
 
 @layer components {
   .fg-page-padding {
+    min-width: 0;
     padding: var(--page-gutter);
   }
 
   .fg-card {
+    min-width: 0;
     border: 1px solid var(--border);
     border-radius: var(--card-radius);
     background: var(--card);
@@ -255,6 +294,18 @@ textarea:disabled {
     text-align: left;
   }
 
+  .fg-table th {
+    font-size: 0.625rem !important;
+    line-height: 1.35;
+    letter-spacing: 0.075em;
+  }
+
+  .fg-table td {
+    font-size: 0.6875rem !important;
+    line-height: 1.45;
+    vertical-align: middle;
+  }
+
   .fg-table-header {
     border-bottom: 1px solid var(--border);
     background: var(--surface);
@@ -268,6 +319,13 @@ textarea:disabled {
 
   .fg-table-row:hover {
     background: rgb(148 163 184 / 4%);
+  }
+
+  .fg-network-stage {
+    background-image:
+      radial-gradient(circle at 50% 45%, rgb(45 212 191 / 5%), transparent 48%),
+      radial-gradient(rgb(148 163 184 / 9%) 0.7px, transparent 0.7px);
+    background-size: auto, 22px 22px;
   }
 
   .fg-badge {
@@ -318,6 +376,19 @@ textarea:disabled {
     background: rgb(245 158 11 / 10%);
     color: #fbbf24;
   }
+}
+
+.recharts-default-tooltip {
+  border: 1px solid var(--border) !important;
+  border-radius: 0.625rem !important;
+  background: var(--surface) !important;
+  box-shadow: 0 12px 28px rgb(2 8 23 / 30%);
+}
+
+.recharts-tooltip-label,
+.recharts-tooltip-item,
+.recharts-tooltip-item-list {
+  color: var(--foreground) !important;
 }
 
 * {

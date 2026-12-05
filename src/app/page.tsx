@@ -243,6 +243,8 @@ function HomeWorkspace() {
       ) : activePage === "Wallet Intelligence" ? (
         <WalletIntelligencePage
           selectedWalletId={selectedRecord?.type === "wallet" ? selectedRecord.id : null}
+          alerts={managedAlerts}
+          cases={allCases}
           onWalletSelect={(walletId) => setSelectedRecord(walletId ? { type: "wallet", id: walletId } : null)}
           onOpenTransaction={(transactionId) => handleNavigate("Transactions", { type: "transaction", id: transactionId })}
           onOpenAlert={(alertId) => handleNavigate("Fraud Alerts", { type: "alert", id: alertId })}
@@ -338,10 +340,10 @@ function HomeWorkspace() {
           onOpenNetwork={(id) => { setNetworkFocusId(id); handleNavigate("Network Explorer"); }}
         />
       ) : activePage === "Reports & Analytics" ? (
-        <ReportsAnalyticsPage />
+        <ReportsAnalyticsPage alerts={managedAlerts} cases={allCases} />
       ) : activePage === "Data Management" ? (
         <DataManagementPage />
-      ) : activePage === "Settings & Audit Logs" ? (
+      ) : activePage === "Settings" ? (
         <SettingsPage onOpenDashboard={(page) => handleNavigate(page)} />
       ) : activePage === "Notifications" ? (
         <NotificationsCenter items={notificationItems} onUpdate={(id, read) => setNotificationItems((items) => items.map((item) => item.id === id ? { ...item, read } : item))} onMarkAllRead={() => setNotificationItems((items) => items.map((item) => ({ ...item, read: true })))} onOpen={(item) => { setNotificationItems((items) => items.map((current) => current.id === item.id ? { ...current, read: true } : current)); handleNavigate(item.targetPage, item.target); }} onClear={() => setNotificationItems([])} />

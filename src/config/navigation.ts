@@ -58,7 +58,7 @@ export const navigation: NavigationGroup[] = [
     items: [
       { label: "Reports & Analytics", icon: FileBarChart },
       { label: "Data Management", icon: SlidersHorizontal },
-      { label: "Settings & Audit Logs", icon: Users },
+      { label: "Settings", icon: Users },
       { label: "Notifications", icon: Bell },
       { label: "Audit Logs", icon: ClipboardList },
       { label: "Team & Roles", icon: Users },

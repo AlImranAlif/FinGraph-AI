@@ -45,6 +45,7 @@ export function NetworkGraphCanvas({
   const [edgeHint, setEdgeHint] = useState("");
   const [graphReady, setGraphReady] = useState(false);
   const [labelsVisible, setLabelsVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const initialPositions = useMemo(() => new Map(nodes.map((node, index) => {
     const angle = (index / Math.max(1, nodes.length)) * Math.PI * 2 - Math.PI / 2;
     const radius = Math.max(220, nodes.length * 15);
@@ -68,6 +69,14 @@ export function NetworkGraphCanvas({
   useEffect(() => {
     onNodeSelectRef.current = onNodeSelect;
   }, [onNodeSelect]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -110,7 +119,7 @@ export function NetworkGraphCanvas({
         { selector: "edge.pattern-edge", style: { "line-color": "#a78bfa", "target-arrow-color": "#c4b5fd", opacity: 1, "z-index": 15 } },
         { selector: ":selected", style: { "overlay-opacity": 0.18 } },
       ],
-      layout: { name: "cose", animate: true, animationDuration: 420, fit: true, padding: 46, nodeRepulsion: 12000, idealEdgeLength: 145, edgeElasticity: 80, gravity: 0.18, randomize: false },
+      layout: { name: "cose", animate: !reducedMotion, animationDuration: reducedMotion ? 0 : 420, fit: true, padding: 46, nodeRepulsion: 12000, idealEdgeLength: 145, edgeElasticity: 80, gravity: 0.18, randomize: false },
     });
     cyRef.current = cy;
     cy.on("tap", "node", (event) => onNodeSelectRef.current(event.target.id()));
@@ -146,7 +155,7 @@ export function NetworkGraphCanvas({
       cy.destroy();
       cyRef.current = null;
     };
-  }, [edges, elements, nodes]);
+  }, [edges, elements, nodes, reducedMotion]);
 
   useEffect(() => {
     const cy = cyRef.current;
@@ -189,8 +198,11 @@ export function NetworkGraphCanvas({
   useEffect(() => {
     if (!selectedNodeId || !cyRef.current) return;
     const node = cyRef.current.getElementById(selectedNodeId);
-    if (node.length) cyRef.current.animate({ center: { eles: node }, zoom: Math.max(cyRef.current.zoom(), 1.05) }, { duration: 320 });
-  }, [selectedNodeId]);
+    if (node.length) {
+      if (reducedMotion) cyRef.current.center(node);
+      else cyRef.current.animate({ center: { eles: node }, zoom: Math.max(cyRef.current.zoom(), 1.05) }, { duration: 320 });
+    }
+  }, [reducedMotion, selectedNodeId]);
 
   useEffect(() => {
     if (!resetKey || !cyRef.current) return;
@@ -199,8 +211,8 @@ export function NetworkGraphCanvas({
       const position = initialPositions.get(node.id);
       if (position) cy.getElementById(node.id).position(position);
     });
-    cy.layout({ name: "cose", animate: true, animationDuration: 420, fit: true, padding: 46, nodeRepulsion: 12000, idealEdgeLength: 145, edgeElasticity: 80, gravity: 0.18, randomize: false }).run();
-  }, [initialPositions, nodes, resetKey]);
+    cy.layout({ name: "cose", animate: !reducedMotion, animationDuration: reducedMotion ? 0 : 420, fit: true, padding: 46, nodeRepulsion: 12000, idealEdgeLength: 145, edgeElasticity: 80, gravity: 0.18, randomize: false }).run();
+  }, [initialPositions, nodes, reducedMotion, resetKey]);
 
   const selectedHiddenNeighbors = selectedNodeId ? new Set(edges.filter((edge) => (edge.source === selectedNodeId || edge.target === selectedNodeId) && !visibleNodeIds.has(edge.source === selectedNodeId ? edge.target : edge.source) && !expandedIds.has(edge.source === selectedNodeId ? edge.target : edge.source) && !highlightedNodeIds.has(edge.source === selectedNodeId ? edge.target : edge.source)).map((edge) => edge.source === selectedNodeId ? edge.target : edge.source)).size : 0;
   const zoom = (amount: number) => cyRef.current?.zoom({ level: cyRef.current.zoom() * amount, renderedPosition: { x: cyRef.current.width() / 2, y: cyRef.current.height() / 2 } });
@@ -223,7 +235,7 @@ export function NetworkGraphCanvas({
   const visibleIds = new Set([...visibleNodeIds, ...expandedIds, ...highlightedNodeIds, ...pinnedNodeIds]);
   const visibleRelationshipCount = edges.filter((edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target)).length;
 
-  return <div className="overflow-hidden rounded-xl border border-border bg-[#0a111e]">
+  return <div className="fg-network-stage overflow-hidden rounded-xl border border-teal-400/20 bg-[#0a111e] shadow-[0_12px_36px_rgb(2_8_23/20%)]">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/70 px-3 py-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" onClick={() => zoom(1.2)} aria-label="Zoom in" title="Zoom in" className="fg-icon-button h-8 w-8"><Plus size={14} /></button>
@@ -237,7 +249,7 @@ export function NetworkGraphCanvas({
       <button type="button" onClick={expandConnections} disabled={!selectedHiddenNeighbors} title="Reveal filtered-out entities directly connected to the selected entity" className="fg-button fg-button-ghost fg-button-sm disabled:cursor-not-allowed disabled:opacity-45">Expand connections{selectedHiddenNeighbors ? " · " + selectedHiddenNeighbors : ""}</button>
     </div>
     <div className="relative">
-      <div ref={containerRef} className="h-[420px] w-full touch-none sm:h-[540px] xl:h-[620px]" role="application" aria-label="Interactive transaction relationship graph. Use the mouse to pan, zoom, drag nodes, and select entities." />
+      <div ref={containerRef} className="h-[420px] w-full touch-none sm:h-[540px] xl:h-[620px]" role="img" aria-label="Synthetic transaction relationship graph. Use the entity search and graph controls above for keyboard accessible navigation; nodes can be explored with a pointer." />
       {nodes.length === 0 && <div role="status" className="absolute inset-0 flex items-center justify-center bg-[#0a111e]/95 p-5 text-center"><div className="max-w-sm"><p className="text-sm font-semibold text-primary">No network relationships available</p><p className="mt-2 text-[10px] leading-5 text-secondary">The current synthetic dataset contains no entities to display.</p></div></div>}
       {nodes.length > 0 && !graphReady && <div role="status" className="absolute inset-0 flex items-center justify-center bg-[#0a111e]/90 text-xs text-secondary"><span className="mr-2 size-2 animate-pulse rounded-full bg-accent" />Preparing synthetic network graph...</div>}
       {nodes.length > 0 && graphReady && visibleNodeIds.size === 0 && <div role="status" className="absolute left-3 right-3 top-3 rounded-lg border border-border bg-card/95 p-3 text-center shadow-lg"><p className="text-[10px] font-semibold text-primary">No entities match these filters</p><p className="mt-1 text-[9px] leading-4 text-secondary">The selected entity may remain visible for context. Clear or change filters to show matching records.</p></div>}

@@ -2,7 +2,7 @@
 
 import { Activity, ArrowDownLeft, ArrowUpRight, CircleHelp, Clock3, Network, TrendingUp } from "lucide-react";
 import { getWalletBehaviour } from "@/lib/wallet-behaviour";
-import { formatBDT, formatNumber } from "@/lib/format";
+import { formatBDT, formatNumber, formatUserDate } from "@/lib/format";
 import type { WalletIntelligenceRecord } from "@/types/domain";
 import { RiskBadge } from "@/components/ui/risk-badge";
 import type { ReactNode } from "react";
@@ -79,7 +79,7 @@ export function WalletBehaviourAnalytics({ wallet, onOpenWallet }: { wallet: Wal
         </article>)}</div> : <p className="rounded-lg border border-dashed border-border p-4 text-center text-[10px] text-secondary">No incoming-to-outgoing sequence within the illustrative two-hour rule was found.</p>}
       </Panel>
       <Panel title="Unusual activity periods" description="Simple burst rule: three or more wallet transactions within a two-hour window. These periods are surfaced for review, not treated as evidence.">
-        {data.burstWindows.length ? <div className="space-y-2">{data.burstWindows.map((burst, index) => <article key={burst.start + "-" + index} className="rounded-lg border border-border bg-card p-3"><div className="flex items-center gap-2"><TrendingUp size={12} className="text-amber-300" /><p className="text-[10px] font-medium text-primary">{burst.records.length} transactions in a short window</p></div><p className="mt-1 text-[9px] text-secondary">{new Date(burst.start).toLocaleString()} – {new Date(burst.end).toLocaleTimeString()}</p><p className="mt-1 text-[9px] text-muted">{burst.records.map((record) => record.id).join(" · ")}</p></article>)}</div> : <p className="rounded-lg border border-dashed border-border p-4 text-center text-[10px] text-secondary">No two-hour window met the three-transaction display rule.</p>}
+        {data.burstWindows.length ? <div className="space-y-2">{data.burstWindows.map((burst, index) => <article key={burst.start + "-" + index} className="rounded-lg border border-border bg-card p-3"><div className="flex items-center gap-2"><TrendingUp size={12} className="text-amber-300" /><p className="text-[10px] font-medium text-primary">{burst.records.length} transactions in a short window</p></div><p className="mt-1 text-[9px] text-secondary">{formatUserDate(burst.start, true)} – {formatUserDate(burst.end, true)}</p><p className="mt-1 text-[9px] text-muted">{burst.records.map((record) => record.id).join(" · ")}</p></article>)}</div> : <p className="rounded-lg border border-dashed border-border p-4 text-center text-[10px] text-secondary">No two-hour window met the three-transaction display rule.</p>}
       </Panel>
       <Panel title="Historical activity comparison" description="Compares the seven calendar days through the latest sample activity date with the preceding seven days.">
         {data.hasPreviousPeriod ? <div className="grid grid-cols-2 gap-3">

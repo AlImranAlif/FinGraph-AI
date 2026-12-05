@@ -244,7 +244,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
             <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
             Synthetic intelligence overview
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-[28px]">
+          <h1 className="text-2xl font-bold tracking-tight text-primary sm:text-[28px]">
             Overview Dashboard
           </h1>
           <p className="mt-2 text-xs text-secondary">
@@ -295,7 +295,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
                 <span className="text-[10px] font-medium text-secondary">{metric.label}</span>
                 <span className={`rounded-lg p-2 ${metric.bg} ${metric.color}`}><Icon size={16} aria-hidden="true" /></span>
               </div>
-              <p className="mt-4 truncate text-[22px] font-bold tracking-tight text-white">{metric.value}</p>
+              <p className="mt-4 truncate text-[22px] font-bold tracking-tight text-primary">{metric.value}</p>
               <p className="mt-1 min-h-7 text-[9px] leading-4 text-muted">{metric.note}</p>
               <span className="mt-2 inline-flex items-center gap-1 text-[9px] font-semibold text-teal-300">Open module <ArrowRight size={11} aria-hidden="true" /></span>
             </button>
@@ -306,7 +306,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.85fr)]">
         <section className="fg-card p-4 sm:p-5">
           <SectionHeading title="Transaction volume over time" subtitle={`Total synthetic transaction value · ${dateRange}`} />
-          <div className="h-[250px] w-full">
+          <div role="img" aria-label={`Transaction volume by date. Illustrative synthetic data. ${dailyTrend.map((item) => `${item.day}: ${formatBDT(item.volume)}`).join("; ")}`} className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={dailyTrend} margin={{ top: 8, right: 10, left: -18, bottom: 0 }}>
                 <CartesianGrid stroke="#26364B" strokeDasharray="3 4" vertical={false} />
@@ -322,7 +322,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
 
         <section className="fg-card p-4 sm:p-5">
           <SectionHeading title="Suspicious activity trend" subtitle="High and critical sample risk labels by day" />
-          <div className="h-[250px] w-full">
+          <div role="img" aria-label={`High and critical illustrative sample records by date. ${dailyTrend.map((item) => `${item.day}: ${item.suspicious}`).join("; ")}`} className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={dailyTrend} margin={{ top: 8, right: 10, left: -18, bottom: 0 }}>
                 <CartesianGrid stroke="#26364B" strokeDasharray="3 4" vertical={false} />
@@ -341,7 +341,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
         <section className="fg-card p-4 sm:p-5">
           <SectionHeading title="Risk distribution" subtitle="Filtered synthetic transaction records" />
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(180px,0.8fr)_1fr]">
-            <div className="relative h-[205px]">
+            <div aria-hidden="true" className="relative h-[205px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={riskDistribution} dataKey="value" nameKey="name" innerRadius={55} outerRadius={78} paddingAngle={3} stroke="none">
@@ -368,7 +368,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
 
         <section className="fg-card p-4 sm:p-5">
           <SectionHeading title="Transaction type distribution" subtitle="Counts from the same filtered sample records" />
-          <div className="h-[230px] w-full">
+          <div role="img" aria-label={`Transaction type counts. ${typeDistribution.map((item) => `${item.name}: ${item.value}`).join("; ") || "No data"}`} className="h-[230px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={typeDistribution} layout="vertical" margin={{ top: 3, right: 14, left: 8, bottom: 0 }}>
                 <CartesianGrid stroke="#26364B" strokeDasharray="3 4" horizontal={false} />

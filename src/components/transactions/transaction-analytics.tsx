@@ -58,6 +58,7 @@ function ChartPanel({
     <section className="fg-card min-w-0 p-4 sm:p-5">
       <h3 className="text-xs font-semibold text-primary">{title}</h3>
       <p className="mt-1 text-[9px] leading-4 text-secondary">{subtitle}</p>
+      <p className="sr-only">Chart description: {title}. {subtitle}. The chart presents illustrative synthetic transaction data; use its visible tooltip and legend for values.</p>
       {children}
     </section>
   );

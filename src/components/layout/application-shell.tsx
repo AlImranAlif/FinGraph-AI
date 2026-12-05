@@ -232,7 +232,7 @@ export function ApplicationShell({
   const openNotification = (notification: DemoNotification) => onOpenNotification(notification);
 
   return (
-    <main className="min-h-screen bg-background text-primary">
+    <div className="min-h-screen bg-background text-primary">
       <div className="flex min-h-screen">
         {sidebarOpen && (
           <button
@@ -604,7 +604,7 @@ export function ApplicationShell({
                     </p>
                     <button
                       type="button"
-                      onClick={() => navigateTo("Settings & Audit Logs")}
+                      onClick={() => navigateTo("Settings")}
                       className="fg-button fg-button-secondary w-full justify-start"
                     >
                       <UserRound size={14} aria-hidden="true" />
@@ -621,6 +621,6 @@ export function ApplicationShell({
           {children}
         </section>
       </div>
-    </main>
+    </div>
   );
 }
