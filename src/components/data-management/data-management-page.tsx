@@ -12,10 +12,13 @@ import { merchantDemoRecords } from "@/data/mock/merchants";
 import { fraudAlertRecords } from "@/data/mock/fraud-alerts";
 import { networkExplorerEdges } from "@/data/mock/network-graph";
 import { cases } from "@/data/mock/cases";
+import type { TransactionRecord } from "@/types/domain";
 
 type ColumnSpec = { key: string; label: string; type: string; description: string; required?: boolean };
 type DatasetSpec = { id: string; name: string; description: string; category: string; updatedAt: string; source: string; columns: ColumnSpec[]; records: Record<string, unknown>[] };
-type GeneratedRecords = { transactions: Record<string, unknown>[]; wallets: Record<string, unknown>[]; agents: Record<string, unknown>[]; merchants: Record<string, unknown>[]; network: Record<string, unknown>[] };
+type GeneratedEntityRecord = Record<string, unknown> & { id: string };
+type GeneratedTransactionRecord = TransactionRecord & Record<string, unknown>;
+type GeneratedRecords = { transactions: GeneratedTransactionRecord[]; wallets: GeneratedEntityRecord[]; agents: GeneratedEntityRecord[]; merchants: GeneratedEntityRecord[]; network: GeneratedEntityRecord[] };
 type GeneratorPattern = "Balanced activity" | "Rapid fund movement" | "Circular transfers" | "Transaction splitting" | "Shared intermediary";
 const asRows = (records: readonly unknown[]) => records as Record<string, unknown>[];
 const sourceLabel = "Local synthetic frontend fixture";
@@ -143,7 +146,7 @@ export function DataManagementPage() {
     const entityIds=[...walletIds,...agentIds,...merchantIds];
     const startIndex=generatedRecords.transactions.length;
     const timestamp=(index:number)=>{const date=new Date(Date.UTC(2026,11,5,9,index%60,0)+Math.floor(index/60)*60_000);return date.toISOString().slice(0,19).replace("T"," ");};
-    const newTransactions=Array.from({length:generationCounts.transactions},(_,index)=>{
+    const newTransactions: GeneratedTransactionRecord[] = Array.from({length:generationCounts.transactions},(_,index)=>{
       let sender:string,receiver:string;
       if(generationPattern==="Circular transfers"&&entityIds.length>=3){const ring=entityIds.slice(0,Math.min(5,entityIds.length));sender=ring[index%ring.length];receiver=ring[(index+1)%ring.length];}
       else if(generationPattern==="Rapid fund movement"&&entityIds.length>=3){sender=entityIds[index%entityIds.length];receiver=entityIds[(index+1)%entityIds.length];}
