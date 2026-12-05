@@ -31,6 +31,16 @@ import type { CaseRecord, DemoRecordReference } from "@/types/domain";
 import { demoNotifications, type DemoNotification } from "@/data/mock/notifications";
 import { Network } from "lucide-react";
 
+const guidedSampleSteps = [
+  { page: "Dashboard", title: "Dashboard overview", description: "Start with the synthetic activity summary and follow one fictional transaction through connected review records.", nextLabel: "Inspect sample transaction", selection: { type: "transaction", id: "TXN-902481" } },
+  { page: "Transactions", title: "Transaction evidence · TXN-902481", description: "Review the example transfer and open its sender wallet, WAL-1024.", nextLabel: "Open sender wallet", selection: { type: "wallet", id: "WAL-1024" } },
+  { page: "Wallet Intelligence", title: "Wallet profile · WAL-1024", description: "Review synthetic wallet activity, then inspect its connected transaction network.", nextLabel: "Explore network", selection: { type: "wallet", id: "WAL-1024" } },
+  { page: "Network Explorer", title: "Network Explorer · WAL-1024", description: "Select graph entities, inspect directed connections, and follow the linked synthetic alert.", nextLabel: "Review related alert", selection: { type: "alert", id: "ALT-2048" } },
+  { page: "Fraud Alerts", title: "Alert review · ALT-2048", description: "Review the illustrative rapid-movement alert and open its linked investigation.", nextLabel: "Open investigation", selection: { type: "case", id: "CASE-031" } },
+  { page: "Investigation Workspace", title: "Investigation · CASE-031", description: "Review the evidence workspace associated with ALT-2048 and WAL-1024.", nextLabel: "Open case", selection: { type: "case", id: "CASE-031" } },
+  { page: "Case Management", title: "Case review · CASE-031", description: "Inspect the linked alert, wallets, transactions, and local case activity before opening the sample report.", nextLabel: "Open sample report" },
+] satisfies { page: string; title: string; description: string; nextLabel: string; selection?: DemoRecordReference }[];
+
 export default function Home() {
   return <UserPreferencesProvider><HomeWorkspace /></UserPreferencesProvider>;
 }
@@ -46,6 +56,8 @@ function HomeWorkspace() {
   const [demoStateReady, setDemoStateReady] = useState(false);
   const [notificationItems, setNotificationItems] = useState<DemoNotification[]>(demoNotifications);
   const [notificationsReady, setNotificationsReady] = useState(false);
+  const [guidedSampleStep, setGuidedSampleStep] = useState<number | null>(null);
+  const [guidedReportCaseId, setGuidedReportCaseId] = useState<string | null>(null);
   const initialRouteApplied = useRef(false);
   const allCases = managedCases;
 
@@ -213,8 +225,32 @@ function HomeWorkspace() {
 
   const handleNavigate = (page: string, selection?: DemoRecordReference) => {
     if (page !== "Network Explorer") setNetworkFocusId(null);
+    if (page !== "Reports & Analytics") setGuidedReportCaseId(null);
     setActivePage(page);
     setSelectedRecord(selection ?? null);
+  };
+
+  const startGuidedSample = () => {
+    setGuidedReportCaseId(null);
+    setGuidedSampleStep(0);
+    handleNavigate("Dashboard");
+  };
+  const continueGuidedSample = () => {
+    if (guidedSampleStep === null) return;
+    if (guidedSampleStep >= guidedSampleSteps.length - 1) {
+      setGuidedSampleStep(null);
+      setGuidedReportCaseId("CASE-031");
+      handleNavigate("Reports & Analytics", { type: "case", id: "CASE-031" });
+      return;
+    }
+    const nextStep = guidedSampleStep + 1;
+    const step = guidedSampleSteps[nextStep];
+    setGuidedSampleStep(nextStep);
+    handleNavigate(step.page, step.selection);
+  };
+  const endGuidedSample = () => {
+    setGuidedSampleStep(null);
+    setGuidedReportCaseId(null);
   };
 
   return (
@@ -227,9 +263,12 @@ function HomeWorkspace() {
       onUpdateNotification={(id, read) => setNotificationItems((items) => items.map((item) => item.id === id ? { ...item, read } : item))}
       onMarkAllNotificationsRead={() => setNotificationItems((items) => items.map((item) => ({ ...item, read: true })))}
       onOpenNotification={(item) => { setNotificationItems((items) => items.map((current) => current.id === item.id ? { ...current, read: true } : current)); handleNavigate(item.targetPage, item.target); }}
+      guidedJourney={guidedSampleStep === null ? null : { step: guidedSampleStep + 1, total: 8, ...guidedSampleSteps[guidedSampleStep] }}
+      onContinueGuidedJourney={continueGuidedSample}
+      onEndGuidedJourney={endGuidedSample}
     >
       {activePage === "Dashboard" ? (
-        <OverviewDashboard search={search} onNavigate={handleNavigate} />
+        <OverviewDashboard search={search} onNavigate={handleNavigate} onStartGuidedJourney={startGuidedSample} />
       ) : activePage === "Transactions" ? (
         <main className="mx-auto max-w-[1600px] fg-page-padding">
           <TransactionsPage
@@ -289,6 +328,7 @@ function HomeWorkspace() {
         <CaseManagementPage
           cases={allCases}
           alerts={managedAlerts}
+          selectedCaseId={selectedRecord?.type === "case" ? selectedRecord.id : null}
           onUpdateCase={updateCase}
           onCreateFromAlert={createCaseFromAlert}
           onOpenInvestigation={(caseId) => handleNavigate("Investigation Workspace", { type: "case", id: caseId })}
@@ -340,7 +380,7 @@ function HomeWorkspace() {
           onOpenNetwork={(id) => { setNetworkFocusId(id); handleNavigate("Network Explorer"); }}
         />
       ) : activePage === "Reports & Analytics" ? (
-        <ReportsAnalyticsPage alerts={managedAlerts} cases={allCases} />
+        <ReportsAnalyticsPage alerts={managedAlerts} cases={allCases} guidedCaseId={guidedReportCaseId} />
       ) : activePage === "Data Management" ? (
         <DataManagementPage />
       ) : activePage === "Settings" ? (
@@ -362,7 +402,7 @@ function HomeWorkspace() {
             </p>
             <h1 className="mt-2 text-xl font-bold text-primary">{activePage}</h1>
             <p className="mt-3 text-sm leading-6 text-secondary">
-              This module is part of the planned FinGraph AI frontend. Its interface will use synthetic demo records only.
+              This destination is not available in the current demo build. Return to the dashboard or choose an available module from the navigation.
             </p>
             {selectedRecord && (() => {
               const wallet = selectedRecord.type === "wallet" ? wallets.find((item) => item.id === selectedRecord.id) : undefined;

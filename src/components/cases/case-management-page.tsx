@@ -23,6 +23,7 @@ const prettyDate = (value: string) => formatUserDate(value, true);
 type Props = {
   cases: CaseRecord[];
   alerts: FraudAlertRecord[];
+  selectedCaseId?: string | null;
   onUpdateCase: (caseId: string, changes: Partial<CaseRecord>, action?: string) => void;
   onCreateFromAlert: (alertId: string) => void;
   onOpenInvestigation: (caseId: string) => void;
@@ -33,7 +34,7 @@ type Props = {
 
 type DemoEvidence = { id: string; reference: string; description: string; category: string; entityType: string; entityId: string; reviewed: boolean };
 
-export function CaseManagementPage({ cases, alerts, onUpdateCase, onCreateFromAlert, onOpenInvestigation, onOpenWallet, onOpenTransaction, onOpenAlert }: Props) {
+export function CaseManagementPage({ cases, alerts, selectedCaseId, onUpdateCase, onCreateFromAlert, onOpenInvestigation, onOpenWallet, onOpenTransaction, onOpenAlert }: Props) {
   const { settings, setSettings } = useUserPreferences();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
@@ -43,7 +44,7 @@ export function CaseManagementPage({ cases, alerts, onUpdateCase, onCreateFromAl
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
   const pageSize = Number(settings.preferences.pageSize);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(selectedCaseId ?? null);
   const [noteDraft, setNoteDraft] = useState("");
   const [alertToCreate, setAlertToCreate] = useState("");
   const [editingOverview, setEditingOverview] = useState(false);
@@ -54,6 +55,7 @@ export function CaseManagementPage({ cases, alerts, onUpdateCase, onCreateFromAl
   const selectedCase = cases.find((item) => item.id === selectedId);
   const caseDialogRef = useAccessibleDialog<HTMLDivElement>(Boolean(selectedCase), () => setSelectedId(null));
   const confirmationDialogRef = useAccessibleDialog<HTMLDivElement>(Boolean(confirmation), () => setConfirmation(null));
+  useEffect(() => { setSelectedId(selectedCaseId ?? null); if (selectedCaseId) setPage(1); }, [selectedCaseId]);
   useEffect(() => {
     try {
       const saved = localStorage.getItem("fingraph-investigation-workspace-v1");

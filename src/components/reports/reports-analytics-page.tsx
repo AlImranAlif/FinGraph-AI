@@ -33,17 +33,17 @@ const templates: Template[] = [
 const sections = ["Executive summary", "Activity overview", "Risk indicators", "Transaction evidence", "Network relationships", "Related alerts", "Investigation notes", "Limitations and disclaimer"];
 const palette = ["#2dd4bf", "#60a5fa", "#fbbf24", "#fb7185", "#a78bfa", "#34d399", "#f97316"];
 
-export function ReportsAnalyticsPage({ alerts = fraudAlertRecords, cases = fixtureCases }: { alerts?: FraudAlertRecord[]; cases?: CaseRecord[] }) {
+export function ReportsAnalyticsPage({ alerts = fraudAlertRecords, cases = fixtureCases, guidedCaseId = null }: { alerts?: FraudAlertRecord[]; cases?: CaseRecord[]; guidedCaseId?: string | null }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [templateId, setTemplateId] = useState(templates[0].id);
   const [title, setTitle] = useState(templates[0].name);
   const [from, setFrom] = useState("2026-11-01");
   const [to, setTo] = useState("2026-12-05");
-  const [targetType, setTargetType] = useState<TargetType>("All entities");
-  const [targetId, setTargetId] = useState("All records");
+  const [targetType, setTargetType] = useState<TargetType>(guidedCaseId ? "Case" : "All entities");
+  const [targetId, setTargetId] = useState(guidedCaseId ?? "All records");
   const [includedSections, setIncludedSections] = useState<string[]>(sections);
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState(Boolean(guidedCaseId));
   const reportDialogRef = useAccessibleDialog<HTMLDivElement>(preview, () => setPreview(false));
   const [dashboardRisk, setDashboardRisk] = useState("All risks");
   const [dashboardType, setDashboardType] = useState("All transaction types");

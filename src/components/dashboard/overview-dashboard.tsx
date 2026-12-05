@@ -18,6 +18,7 @@ import {
   RefreshCw,
   ShieldAlert,
   Wallet,
+  Play,
 } from "lucide-react";
 import {
   Bar,
@@ -60,6 +61,7 @@ const chartTooltipStyle = {
 type OverviewDashboardProps = {
   search: string;
   onNavigate: (page: string, selection?: DemoRecordReference) => void;
+  onStartGuidedJourney: () => void;
 };
 
 function SectionHeading({
@@ -82,7 +84,7 @@ function SectionHeading({
   );
 }
 
-export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps) {
+export function OverviewDashboard({ search, onNavigate, onStartGuidedJourney }: OverviewDashboardProps) {
   const [dateRange, setDateRange] = useState("7 days");
   const [riskFilter, setRiskFilter] = useState<(typeof riskOptions)[number]>("All risks");
 
@@ -252,6 +254,12 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onStartGuidedJourney} className="fg-button fg-button-primary h-9 text-[10px]">
+            <Play size={13} aria-hidden="true" />Start guided sample
+          </button>
+          <button type="button" onClick={() => onNavigate("Network Explorer")} className="fg-button fg-button-secondary h-9 text-[10px]">
+            <Network size={13} aria-hidden="true" />Explore network
+          </button>
           <label className="sr-only" htmlFor="dashboard-date-range">Date range</label>
           <select
             id="dashboard-date-range"

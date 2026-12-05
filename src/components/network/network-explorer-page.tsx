@@ -213,6 +213,11 @@ export function NetworkExplorerPage({
           <p className="text-[9px] text-muted">Edge width represents combined BDT volume · arrows show transfer direction</p>
         </div>
 
+        <p className="flex items-start gap-2 rounded-lg border border-teal-400/15 bg-teal-400/[0.04] px-3 py-2.5 text-[10px] leading-4 text-secondary">
+          <Network size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-teal-300" />
+          <span><strong className="font-semibold text-primary">Explore the graph:</strong> click a node to update the intelligence panel; drag to reposition; use zoom, fit, and connection controls above. Select listed alerts or transactions to open their synthetic records.</span>
+        </p>
+
         <NetworkGraphCanvas
           nodes={networkExplorerNodes}
           edges={networkExplorerEdges}

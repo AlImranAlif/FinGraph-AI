@@ -11,7 +11,9 @@ import type { DemoRecordReference } from "@/types/domain";
 import type { DemoNotification } from "@/data/mock/notifications";
 import {
   Bell,
+  ArrowRight,
   ChevronDown,
+  FlaskConical,
   Menu,
   Network,
   PanelLeftClose,
@@ -32,6 +34,9 @@ type ApplicationShellProps = {
   onUpdateNotification: (id: string, read: boolean) => void;
   onMarkAllNotificationsRead: () => void;
   onOpenNotification: (notification: DemoNotification) => void;
+  guidedJourney: { step: number; total: number; title: string; description: string; nextLabel: string } | null;
+  onContinueGuidedJourney: () => void;
+  onEndGuidedJourney: () => void;
 };
 
 type GlobalSearchResult = {
@@ -130,6 +135,9 @@ export function ApplicationShell({
   onUpdateNotification,
   onMarkAllNotificationsRead,
   onOpenNotification,
+  guidedJourney,
+  onContinueGuidedJourney,
+  onEndGuidedJourney,
 }: ApplicationShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -407,8 +415,14 @@ export function ApplicationShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span title="Demo mode: all records are synthetic; no live MFS or AI systems are connected." className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/20 bg-teal-400/[0.06] px-2 py-1 text-[8px] font-semibold uppercase tracking-wide text-teal-200 sm:px-2.5">
+                <FlaskConical size={12} aria-hidden="true" />
+                <span className="hidden xl:inline">Demo mode · Synthetic data</span>
+                <span className="hidden sm:inline xl:hidden">Demo</span>
+                <span className="sm:hidden">Demo data</span>
+              </span>
               <div
-                className="relative hidden md:block"
+                className="relative hidden xl:block"
                 onKeyDown={(event) => {
                   if (event.key === "Escape") {
                     onSearchChange("");
@@ -442,7 +456,7 @@ export function ApplicationShell({
 
               <div
                 ref={mobileSearchRef}
-                className="relative md:hidden"
+                className="relative xl:hidden"
                 onKeyDown={(event) => {
                   if (event.key === "Escape") setMobileSearchOpen(false);
                 }}
@@ -619,6 +633,20 @@ export function ApplicationShell({
           </header>
 
           {children}
+          {guidedJourney && <aside aria-label="Guided sample investigation" aria-live="polite" className="fixed bottom-3 right-3 z-[70] w-[min(360px,calc(100vw-1.5rem))] rounded-xl border border-teal-400/30 bg-card p-4 shadow-2xl sm:bottom-5 sm:right-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-teal-300">Guided sample · Step {guidedJourney.step} of {guidedJourney.total}</p>
+                <h2 className="mt-1 text-xs font-semibold text-primary">{guidedJourney.title}</h2>
+              </div>
+              <button type="button" onClick={onEndGuidedJourney} aria-label="End guided sample" className="fg-icon-button h-8 min-h-8 min-w-8"><X size={14} aria-hidden="true" /></button>
+            </div>
+            <p className="mt-2 text-[10px] leading-4 text-secondary">{guidedJourney.description}</p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[8px] text-muted">Synthetic records · review only</span>
+              <button type="button" onClick={onContinueGuidedJourney} className="fg-button fg-button-primary fg-button-sm">{guidedJourney.nextLabel}<ArrowRight size={12} aria-hidden="true" /></button>
+            </div>
+          </aside>}
         </section>
       </div>
     </div>
