@@ -1,6 +1,6 @@
 # FinGraph AI
 
-FinGraph AI is a Phase 1 frontend prototype for exploring suspicious transaction patterns and relationships in Bangladesh’s Mobile Financial Services (MFS) ecosystem. It brings transaction review, wallet intelligence, relationship graphs, alerts, and case workflows into one analyst workspace.
+FinGraph AI is a frontend prototype for exploring suspicious transaction patterns and relationships in Bangladesh’s Mobile Financial Services (MFS) ecosystem. It brings transaction review, wallet intelligence, relationship graphs, alerts, and case workflows into one analyst workspace.
 
 > **Prototype disclosure:** This repository contains a frontend prototype. All records and performance indicators are synthetic or illustrative. No live MFS data, backend, database, production AI/ML model, or fraud decision system is connected.
 
