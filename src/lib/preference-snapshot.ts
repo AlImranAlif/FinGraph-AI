@@ -7,7 +7,7 @@ export type UserSettings = {
 export const USER_SETTINGS_STORAGE_KEY = "fingraph-settings-demo-v1";
 export const defaultUserSettings: UserSettings = {
   profile: { name: "Demo Investigator", role: "Investigator", organization: "FinGraph Demo Organization", email: "investigator@example.demo" },
-  preferences: { theme: "Dark", dashboard: "Dashboard", dateFormat: "YYYY-MM-DD", currency: "BDT", pageSize: "10" },
+  preferences: { theme: "Light", dashboard: "Dashboard", dateFormat: "YYYY-MM-DD", currency: "BDT", pageSize: "10" },
   notifications: { alerts: true, investigations: true, assignments: true, reports: false },
 };
 

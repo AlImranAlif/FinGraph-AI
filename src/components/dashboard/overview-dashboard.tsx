@@ -50,17 +50,17 @@ const riskOptions: (RiskLevel | "All risks")[] = [
 ];
 
 const riskColors: Record<RiskLevel, string> = {
-  Low: "#2DD4BF",
-  Medium: "#F59E0B",
-  High: "#F97316",
-  Critical: "#EF4444",
+  Low: "#16856B",
+  Medium: "#D99020",
+  High: "#B97816",
+  Critical: "#D64545",
 };
 
 const chartTooltipStyle = {
-  background: "#172438",
-  border: "1px solid #27364B",
-  borderRadius: 8,
-  color: "#F1F5F9",
+  background: "var(--surface)",
+  border: "1px solid var(--border)",
+  borderRadius: 6,
+  color: "var(--foreground)",
   fontSize: 11,
 };
 
@@ -216,8 +216,8 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
       value: formatNumber(summary.transactionCount),
       note: `Synthetic records · ${dateRange}`,
       icon: Activity,
-      color: "text-sky-300",
-      bg: "bg-sky-400/10",
+      color: "text-blue-600",
+      bg: "bg-blue-500/10",
       destination: "Transactions",
     },
     {
@@ -225,7 +225,7 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
       value: formatNumber(summary.suspiciousCount),
       note: "High and critical sample risk labels",
       icon: ShieldAlert,
-      color: "text-amber-300",
+      color: "text-amber-500",
       bg: "bg-amber-400/10",
       destination: "Fraud Alerts",
     },
@@ -234,7 +234,7 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
       value: formatNumber(highRiskNetworkCount),
       note: "Connected components with elevated sample labels",
       icon: Network,
-      color: "text-red-300",
+      color: "text-red-500",
       bg: "bg-red-400/10",
       destination: "Network Explorer",
     },
@@ -243,8 +243,8 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
       value: formatNumber(openInvestigationCount),
       note: "Open and in-review demo cases",
       icon: BriefcaseBusiness,
-      color: "text-teal-300",
-      bg: "bg-teal-400/10",
+      color: "text-emerald-600",
+      bg: "bg-emerald-500/10",
       destination: "Case Management",
     },
     {
@@ -252,8 +252,8 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
       value: formatBDT(summary.volume),
       note: "Synthetic sample record amounts",
       icon: Wallet,
-      color: "text-violet-300",
-      bg: "bg-violet-400/10",
+      color: "text-blue-600",
+      bg: "bg-blue-500/10",
       destination: "Transactions",
     },
   ];
@@ -293,8 +293,8 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
     <div className="mx-auto max-w-[1600px] space-y-5 fg-page-padding">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-teal-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+          <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             Synthetic intelligence overview
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-primary sm:text-[28px]">
@@ -315,7 +315,7 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
             aria-label="Dashboard date range"
             value={dateRange}
             onChange={(event) => setDateRange(event.target.value)}
-            className="fg-select h-9 px-3 text-[11px] text-slate-300"
+            className="fg-select h-9 px-3 text-[11px]"
           >
             <option value="24H">24H</option>
             <option value="7D">7D</option>
@@ -328,7 +328,7 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
             aria-label="Dashboard risk filter"
             value={riskFilter}
             onChange={(event) => setRiskFilter(event.target.value as (typeof riskOptions)[number])}
-            className="fg-select h-9 px-3 text-[11px] text-slate-300"
+            className="fg-select h-9 px-3 text-[11px]"
           >
             {riskOptions.map((risk) => <option key={risk}>{risk}</option>)}
           </select>
@@ -347,7 +347,7 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
               key={metric.label}
               type="button"
               onClick={() => onNavigate(metric.destination)}
-              className="fg-card p-4 text-left transition hover:border-[#3B536B] focus-visible:outline-offset-2"
+              className="fg-card p-3.5 text-left transition hover:border-accent/40 focus-visible:outline-offset-2 sm:p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-medium text-secondary">{metric.label}</span>
@@ -366,15 +366,15 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
         {dailyTrend.length ? <div role="img" aria-label={`Synthetic transaction volume and normal versus suspicious transaction count by date. ${dailyTrend.map((item) => `${item.day}: volume ${formatBDT(item.volume)}, low and medium labels ${item.normal}, high and critical labels ${item.suspicious}`).join("; ")}`} className="h-[280px] w-full sm:h-[330px]">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={dailyTrend} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="#26364B" strokeDasharray="3 4" vertical={false} />
-              <XAxis dataKey="day" tick={{ fill: "#94A3B8", fontSize: 9 }} axisLine={false} tickLine={false} minTickGap={24} tickFormatter={(value: string) => value.slice(5)} />
-              <YAxis yAxisId="count" allowDecimals={false} tick={{ fill: "#94A3B8", fontSize: 9 }} axisLine={false} tickLine={false} />
-              <YAxis yAxisId="volume" orientation="right" tick={{ fill: "#94A3B8", fontSize: 9 }} axisLine={false} tickLine={false} tickFormatter={(value: number) => `${Math.round(value / 1000)}k`} />
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 4" vertical={false} />
+              <XAxis dataKey="day" tick={{ fill: "#667085", fontSize: 9 }} axisLine={false} tickLine={false} minTickGap={24} tickFormatter={(value: string) => value.slice(5)} />
+              <YAxis yAxisId="count" allowDecimals={false} tick={{ fill: "#667085", fontSize: 9 }} axisLine={false} tickLine={false} />
+              <YAxis yAxisId="volume" orientation="right" tick={{ fill: "#667085", fontSize: 9 }} axisLine={false} tickLine={false} tickFormatter={(value: number) => `${Math.round(value / 1000)}k`} />
               <Tooltip contentStyle={chartTooltipStyle} labelFormatter={(value) => `Demo date ${value}`} formatter={(value, name) => [name === "Transaction volume" ? formatBDT(Number(value)) : formatNumber(Number(value)), name]} />
-              <Legend wrapperStyle={{ fontSize: 10, color: "#94A3B8" }} />
-              <Bar yAxisId="count" dataKey="normal" name="Low / medium labels" stackId="activity" fill="#2DD4BF" maxBarSize={18} />
-              <Bar yAxisId="count" dataKey="suspicious" name="High / critical labels" stackId="activity" fill="#F59E0B" maxBarSize={18} radius={[3, 3, 0, 0]} />
-              <Line yAxisId="volume" type="monotone" dataKey="volume" name="Transaction volume" stroke="#60A5FA" strokeWidth={2.5} dot={false} activeDot={{ r: 4, fill: "#60A5FA", stroke: "#0B1220", strokeWidth: 2 }} />
+              <Legend wrapperStyle={{ fontSize: 10, color: "#667085" }} />
+              <Bar yAxisId="count" dataKey="normal" name="Low / medium labels" stackId="activity" fill="#16856B" maxBarSize={18} />
+              <Bar yAxisId="count" dataKey="suspicious" name="High / critical labels" stackId="activity" fill="#D99020" maxBarSize={18} radius={[3, 3, 0, 0]} />
+              <Line yAxisId="volume" type="monotone" dataKey="volume" name="Transaction volume" stroke="#2563EB" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: "#2563EB", stroke: "#FFFFFF", strokeWidth: 2 }} />
             </ComposedChart>
           </ResponsiveContainer>
         </div> : <div role="status" className="flex h-[280px] items-center justify-center rounded-lg border border-border text-xs text-secondary">No synthetic transactions match the selected period and risk filter.</div>}
@@ -429,11 +429,11 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
           <div role="img" aria-label={`Transaction value by type. ${typeVolumeDistribution.map((item) => `${item.name}: ${formatBDT(item.value)}`).join("; ") || "No data"}`} className="h-[190px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={typeVolumeDistribution} layout="vertical" margin={{ top: 3, right: 14, left: 8, bottom: 0 }}>
-                <CartesianGrid stroke="#26364B" strokeDasharray="3 4" horizontal={false} />
-                <XAxis type="number" tick={{ fill: "#94A3B8", fontSize: 9 }} axisLine={false} tickLine={false} tickFormatter={(value: number) => `${Math.round(value / 1000)}k`} />
-                <YAxis type="category" dataKey="name" width={105} tick={{ fill: "#94A3B8", fontSize: 9 }} axisLine={false} tickLine={false} />
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 4" horizontal={false} />
+                <XAxis type="number" tick={{ fill: "#667085", fontSize: 9 }} axisLine={false} tickLine={false} tickFormatter={(value: number) => `${Math.round(value / 1000)}k`} />
+                <YAxis type="category" dataKey="name" width={105} tick={{ fill: "#667085", fontSize: 9 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={chartTooltipStyle} formatter={(value) => [formatBDT(Number(value)), "Synthetic value"]} />
-                <Bar dataKey="value" name="Transaction value" fill="#2DD4BF" radius={[0, 4, 4, 0]} maxBarSize={25} />
+                <Bar dataKey="value" name="Transaction value" fill="#2563EB" radius={[0, 4, 4, 0]} maxBarSize={25} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -519,7 +519,7 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
           <SectionHeading title="Recent investigations" subtitle="Active demo cases and current ownership" action={<button type="button" onClick={() => onNavigate("Case Management")} className="fg-button fg-button-ghost fg-button-sm text-[10px] text-accent">All cases <ArrowRight size={12} /></button>} />
           <div className="space-y-1">
             {recentCases.map((record) => (
-              <div key={record.id} className="flex flex-wrap items-start gap-3 rounded-lg px-2 py-3 transition hover:bg-white/[0.035]">
+              <div key={record.id} className="fg-list-row flex flex-wrap items-start gap-3 rounded-lg px-2 py-3 transition hover:bg-white/[0.035]">
                 <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-400/10 text-teal-300"><Clock3 size={13} /></span>
                 <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-primary"><span>{record.title}</span><span className="font-mono text-[9px] text-muted">{record.id}</span><RiskBadge risk={record.priority} /></span><span className="mt-1 block text-[10px] leading-4 text-secondary">{record.status} · assigned to {record.assignedTo} · updated {formatUserDate(record.updatedAt, true)}</span></span>
                 <div className="flex gap-2"><button type="button" onClick={() => onNavigate("Case Management", { type: "case", id: record.id })} className="fg-button fg-button-secondary fg-button-sm text-[9px]">Case details</button><button type="button" onClick={() => onNavigate("Investigation Workspace", { type: "case", id: record.id })} className="fg-button fg-button-ghost fg-button-sm text-[9px]">Workspace</button></div>
@@ -531,7 +531,7 @@ export function OverviewDashboard({ search, alerts, cases, onNavigate }: Overvie
 
         <section className="fg-card p-4 sm:p-5">
           <SectionHeading title="Recent system activity" subtitle="Illustrative local demo log events" action={<button type="button" onClick={() => onNavigate("Audit Logs")} className="fg-button fg-button-ghost fg-button-sm text-[10px] text-accent">Audit logs <ArrowRight size={12} /></button>} />
-          <div className="space-y-1">{recentSystemActivity.map((event) => <button key={event.id} type="button" onClick={() => onNavigate(event.module)} className="flex w-full items-start gap-3 rounded-lg px-2 py-2.5 text-left transition hover:bg-white/[0.035]"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-teal-300" /><span className="min-w-0 flex-1"><span className="block text-[10px] font-semibold text-primary">{event.action}</span><span className="mt-0.5 block text-[9px] text-secondary">{event.module} · {event.relatedEntity}</span></span><time className="shrink-0 text-[9px] text-muted">{formatUserDate(event.timestamp, true)}</time></button>)}
+          <div className="space-y-1">{recentSystemActivity.map((event) => <button key={event.id} type="button" onClick={() => onNavigate(event.module)} className="fg-list-row flex w-full items-start gap-3 rounded-lg px-2 py-2.5 text-left transition hover:bg-white/[0.035]"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-teal-300" /><span className="min-w-0 flex-1"><span className="block text-[10px] font-semibold text-primary">{event.action}</span><span className="mt-0.5 block text-[9px] text-secondary">{event.module} · {event.relatedEntity}</span></span><time className="shrink-0 text-[9px] text-muted">{formatUserDate(event.timestamp, true)}</time></button>)}
             {!recentSystemActivity.length && <p className="py-5 text-center text-xs text-secondary">No synthetic system activity is available.</p>}
           </div>
           <p className="mt-3 border-t border-border pt-3 text-[9px] text-muted">These are illustrative demo events, not tamper-proof audit records.</p>

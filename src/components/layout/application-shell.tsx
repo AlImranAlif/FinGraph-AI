@@ -11,7 +11,6 @@ import type { DemoRecordReference } from "@/types/domain";
 import type { DemoNotification } from "@/data/mock/notifications";
 import {
   Bell,
-  ArrowRight,
   ChevronDown,
   FlaskConical,
   Menu,
@@ -247,23 +246,23 @@ export function ApplicationShell({
 
         <aside
           aria-label="Primary navigation"
-          className={`fixed inset-y-0 left-0 z-40 flex w-[258px] shrink-0 flex-col border-r border-[#243247] bg-[#0E1929] transition-[width,transform] duration-200 lg:static lg:translate-x-0 ${
+          className={`fixed inset-y-0 left-0 z-40 flex w-[258px] shrink-0 flex-col border-r border-[#283347] bg-[#111827] transition-[width,transform] duration-200 lg:static lg:translate-x-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           } ${sidebarCollapsed ? "lg:w-[76px]" : "lg:w-[258px]"}`}
         >
-          <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#243247] px-5">
+          <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#283347] px-5">
             <button
               type="button"
               onClick={() => navigateTo("Dashboard")}
               aria-label="FinGraph AI dashboard"
               className={`flex items-center gap-3 text-left ${sidebarCollapsed ? "lg:mx-auto" : ""}`}
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-400/10 text-teal-300 ring-1 ring-teal-300/20">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-300 ring-1 ring-blue-300/20">
                 <Network size={21} aria-hidden="true" />
               </div>
               <div className={sidebarCollapsed ? "lg:hidden" : ""}>
                 <div className="text-[17px] font-bold tracking-tight text-white">
-                  FinGraph <span className="text-teal-400">AI</span>
+                  FinGraph <span className="text-blue-400">AI</span>
                 </div>
                 <div className="text-[9px] font-semibold uppercase tracking-[0.17em] text-secondary">
                   Financial Intelligence
@@ -280,11 +279,11 @@ export function ApplicationShell({
             </button>
           </div>
 
-          <div className="mx-3 mt-4 rounded-lg border border-teal-400/15 bg-teal-400/[0.06] px-3 py-3">
+          <div className="mx-3 mt-4 rounded-md border border-blue-400/20 bg-blue-400/[0.08] px-3 py-3">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-teal-400" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
               <span
-                className={`text-[10px] font-bold uppercase tracking-[0.12em] text-teal-300 ${sidebarCollapsed ? "lg:hidden" : ""}`}
+                className={`text-[10px] font-bold uppercase tracking-[0.12em] text-blue-300 ${sidebarCollapsed ? "lg:hidden" : ""}`}
               >
                 Demo environment
               </span>
@@ -319,7 +318,7 @@ export function ApplicationShell({
                           sidebarCollapsed ? "lg:justify-center lg:px-0" : ""
                         } ${
                           active
-                            ? "bg-teal-400/10 font-semibold text-teal-300 ring-1 ring-inset ring-teal-400/15"
+                          ? "bg-blue-400/10 font-semibold text-blue-300 ring-1 ring-inset ring-blue-400/20"
                             : "text-secondary hover:bg-white/[0.04] hover:text-primary"
                         }`}
                       >
@@ -328,7 +327,7 @@ export function ApplicationShell({
                           aria-hidden="true"
                           className={`shrink-0 ${
                             active
-                              ? "text-teal-300"
+                              ? "text-blue-300"
                               : "text-slate-500 group-hover:text-slate-300"
                           }`}
                         />
@@ -348,7 +347,7 @@ export function ApplicationShell({
             ))}
           </nav>
 
-          <div className="shrink-0 border-t border-[#243247] p-3">
+          <div className="shrink-0 border-t border-[#283347] p-3">
             <div className={`flex items-center gap-3 rounded-lg px-2 py-2 ${sidebarCollapsed ? "lg:justify-center" : ""}`}>
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#25394C] text-xs font-bold text-teal-200">
                 DI
