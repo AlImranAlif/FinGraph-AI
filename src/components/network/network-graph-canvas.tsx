@@ -33,6 +33,7 @@ export function NetworkGraphCanvas({
   onHighlightModeChange,
   onResetGraph,
   resetKey,
+  compact = false,
 }: {
   nodes: NetworkExplorerNode[];
   edges: NetworkExplorerEdge[];
@@ -47,6 +48,7 @@ export function NetworkGraphCanvas({
   onHighlightModeChange: (mode: HighlightMode) => void;
   onResetGraph: () => void;
   resetKey: number;
+  compact?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
@@ -294,15 +296,17 @@ export function NetworkGraphCanvas({
         <button type="button" onClick={() => zoom(1.2)} aria-label="Zoom in" title="Zoom in" className="fg-icon-button h-8 w-8"><Plus size={14} /></button>
         <button type="button" onClick={() => zoom(1 / 1.2)} aria-label="Zoom out" title="Zoom out" className="fg-icon-button h-8 w-8"><Minus size={14} /></button>
         <button type="button" onClick={fit} title="Fit all visible entities to the graph viewport" className="fg-button fg-button-secondary fg-button-sm"><Maximize2 size={12} />Fit graph</button>
-        <button type="button" onClick={reset} title="Restore default filters, selection, and stable graph layout" className="fg-button fg-button-secondary fg-button-sm"><RotateCcw size={12} />Reset graph</button>
-        <button type="button" onClick={() => onHighlightModeChange(highlightMode === "direct" ? "none" : "direct")} aria-pressed={highlightMode === "direct"} title="Highlight the selected entity and its direct transaction relationships" className={"fg-button fg-button-sm " + (highlightMode === "direct" ? "fg-button-primary" : "fg-button-secondary")}><LocateFixed size={12} />Direct connections</button>
-        <button type="button" onClick={() => onHighlightModeChange(highlightMode === "suspicious" ? "none" : "suspicious")} aria-pressed={highlightMode === "suspicious"} title="Highlight flagged or high/critical-labelled sample relationships" className={"fg-button fg-button-sm " + (highlightMode === "suspicious" ? "fg-button-primary" : "fg-button-secondary")}>Highlight sample paths</button>
-        <button type="button" onClick={() => setLabelsVisible((value) => !value)} aria-pressed={labelsVisible} title={labelsVisible ? "Hide entity labels" : "Show entity labels"} className="fg-button fg-button-secondary fg-button-sm">{labelsVisible ? <Eye size={12} /> : <EyeOff size={12} />}{labelsVisible ? "Labels on" : "Labels off"}</button>
+        {!compact && <>
+          <button type="button" onClick={reset} title="Restore default filters, selection, and stable graph layout" className="fg-button fg-button-secondary fg-button-sm"><RotateCcw size={12} />Reset graph</button>
+          <button type="button" onClick={() => onHighlightModeChange(highlightMode === "direct" ? "none" : "direct")} aria-pressed={highlightMode === "direct"} title="Highlight the selected entity and its direct transaction relationships" className={"fg-button fg-button-sm " + (highlightMode === "direct" ? "fg-button-primary" : "fg-button-secondary")}><LocateFixed size={12} />Direct connections</button>
+          <button type="button" onClick={() => onHighlightModeChange(highlightMode === "suspicious" ? "none" : "suspicious")} aria-pressed={highlightMode === "suspicious"} title="Highlight flagged or high/critical-labelled sample relationships" className={"fg-button fg-button-sm " + (highlightMode === "suspicious" ? "fg-button-primary" : "fg-button-secondary")}>Highlight sample paths</button>
+          <button type="button" onClick={() => setLabelsVisible((value) => !value)} aria-pressed={labelsVisible} title={labelsVisible ? "Hide entity labels" : "Show entity labels"} className="fg-button fg-button-secondary fg-button-sm">{labelsVisible ? <Eye size={12} /> : <EyeOff size={12} />}{labelsVisible ? "Labels on" : "Labels off"}</button>
+        </>}
       </div>
-      <button type="button" onClick={expandConnections} disabled={!selectedHiddenNeighbors} title="Reveal filtered-out entities directly connected to the selected entity" className="fg-button fg-button-ghost fg-button-sm disabled:cursor-not-allowed disabled:opacity-45">Expand connections{selectedHiddenNeighbors ? " · " + selectedHiddenNeighbors : ""}</button>
+      {!compact && <button type="button" onClick={expandConnections} disabled={!selectedHiddenNeighbors} title="Reveal filtered-out entities directly connected to the selected entity" className="fg-button fg-button-ghost fg-button-sm disabled:cursor-not-allowed disabled:opacity-45">Expand connections{selectedHiddenNeighbors ? " · " + selectedHiddenNeighbors : ""}</button>}
     </div>
     <div className="relative">
-      <div ref={containerRef} className="h-[420px] w-full touch-none sm:h-[540px] xl:h-[620px]" role="img" aria-label="Synthetic transaction relationship graph. Use the entity search and graph controls above for keyboard accessible navigation; nodes can be explored with a pointer." />
+      <div ref={containerRef} className={compact ? "h-[260px] w-full touch-none sm:h-[300px]" : "h-[420px] w-full touch-none sm:h-[540px] xl:h-[620px]"} role="img" aria-label="Synthetic transaction relationship graph. Use graph controls above for keyboard accessible navigation; nodes can be explored with a pointer." />
       {nodes.length === 0 && <div role="status" className="absolute inset-0 flex items-center justify-center bg-[#0a111e]/95 p-5 text-center"><div className="max-w-sm"><p className="text-sm font-semibold text-primary">No network relationships available</p><p className="mt-2 text-[10px] leading-5 text-secondary">The current synthetic dataset contains no entities to display.</p></div></div>}
       {nodes.length > 0 && !graphReady && <div role="status" className="absolute inset-0 flex items-center justify-center bg-[#0a111e]/90 text-xs text-secondary"><span className="mr-2 size-2 animate-pulse rounded-full bg-accent" />Preparing synthetic network graph...</div>}
       {nodes.length > 0 && graphReady && visibleNodeIds.size === 0 && <div role="status" className="absolute left-3 right-3 top-3 rounded-lg border border-border bg-card/95 p-3 text-center shadow-lg"><p className="text-[10px] font-semibold text-primary">No entities match these filters</p><p className="mt-1 text-[9px] leading-4 text-secondary">The selected entity may remain visible for context. Clear or change filters to show matching records.</p></div>}

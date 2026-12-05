@@ -34,9 +34,6 @@ type ApplicationShellProps = {
   onUpdateNotification: (id: string, read: boolean) => void;
   onMarkAllNotificationsRead: () => void;
   onOpenNotification: (notification: DemoNotification) => void;
-  guidedJourney: { step: number; total: number; title: string; description: string; nextLabel: string } | null;
-  onContinueGuidedJourney: () => void;
-  onEndGuidedJourney: () => void;
 };
 
 type GlobalSearchResult = {
@@ -135,9 +132,6 @@ export function ApplicationShell({
   onUpdateNotification,
   onMarkAllNotificationsRead,
   onOpenNotification,
-  guidedJourney,
-  onContinueGuidedJourney,
-  onEndGuidedJourney,
 }: ApplicationShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -633,20 +627,6 @@ export function ApplicationShell({
           </header>
 
           {children}
-          {guidedJourney && <aside aria-label="Guided sample investigation" aria-live="polite" className="fixed bottom-3 right-3 z-[70] w-[min(360px,calc(100vw-1.5rem))] rounded-xl border border-teal-400/30 bg-card p-4 shadow-2xl sm:bottom-5 sm:right-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-teal-300">Guided sample · Step {guidedJourney.step} of {guidedJourney.total}</p>
-                <h2 className="mt-1 text-xs font-semibold text-primary">{guidedJourney.title}</h2>
-              </div>
-              <button type="button" onClick={onEndGuidedJourney} aria-label="End guided sample" className="fg-icon-button h-8 min-h-8 min-w-8"><X size={14} aria-hidden="true" /></button>
-            </div>
-            <p className="mt-2 text-[10px] leading-4 text-secondary">{guidedJourney.description}</p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[8px] text-muted">Synthetic records · review only</span>
-              <button type="button" onClick={onContinueGuidedJourney} className="fg-button fg-button-primary fg-button-sm">{guidedJourney.nextLabel}<ArrowRight size={12} aria-hidden="true" /></button>
-            </div>
-          </aside>}
         </section>
       </div>
     </div>

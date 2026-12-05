@@ -1,6 +1,6 @@
-import type { TransactionRecord } from "@/types/domain";
+import type { RiskLevel, TransactionRecord } from "@/types/domain";
 
-export const transactions: TransactionRecord[] = [
+const fixtureTransactions: TransactionRecord[] = [
   {
     id: "TXN-902481",
     sender: "WAL-1024",
@@ -409,3 +409,28 @@ export const transactions: TransactionRecord[] = [
     reason: "Synthetic merchant payment fixture for local demo presentation.",
   },
 ];
+
+const historicalEntityIds = [...new Set(fixtureTransactions.flatMap((transaction) => [transaction.sender, transaction.receiver]))].sort();
+const historicalRisk: RiskLevel[] = ["Low", "Low", "Medium", "High", "Low", "Medium", "Critical"];
+const historicalTypes: TransactionRecord["type"][] = ["Send Money", "Cash In", "Merchant Payment", "Cash Out"];
+const historicalTransactions: TransactionRecord[] = Array.from({ length: 90 }, (_, dayOffset) => {
+  const day = new Date(Date.UTC(2026, 11, 4) - dayOffset * 86_400_000).toISOString().slice(0, 10);
+  const senderIndex = (dayOffset * 7 + 1) % historicalEntityIds.length;
+  let receiverIndex = (dayOffset * 11 + 4) % historicalEntityIds.length;
+  if (receiverIndex === senderIndex) receiverIndex = (receiverIndex + 1) % historicalEntityIds.length;
+  const risk = historicalRisk[dayOffset % historicalRisk.length];
+  return {
+    id: `TXN-DEMO-${day.replaceAll("-", "")}`,
+    sender: historicalEntityIds[senderIndex],
+    receiver: historicalEntityIds[receiverIndex],
+    amount: 1_200 + ((dayOffset * 1_379) % 48_000),
+    type: historicalTypes[dayOffset % historicalTypes.length],
+    time: `${day} 12:00:00`,
+    risk,
+    status: risk === "High" || risk === "Critical" ? "Flagged" : "Completed",
+    reason: "Deterministic synthetic daily sample record for frontend trend demonstrations.",
+  };
+});
+
+/** Shared recent fixtures plus deterministic historical synthetic records used across frontend modules. */
+export const transactions: TransactionRecord[] = [...fixtureTransactions, ...historicalTransactions];
