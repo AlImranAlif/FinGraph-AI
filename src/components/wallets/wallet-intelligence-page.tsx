@@ -220,6 +220,8 @@ export function WalletIntelligencePage({
       ) : (
         <WalletProfile
           wallet={selectedWallet}
+          alerts={alerts}
+          cases={cases}
           tab={tab}
           onTabChange={setTab}
           onBack={() => selectWallet(null)}
@@ -235,6 +237,8 @@ export function WalletIntelligencePage({
 
 function WalletProfile({
   wallet,
+  alerts,
+  cases,
   tab,
   onTabChange,
   onBack,
@@ -244,6 +248,8 @@ function WalletProfile({
   onOpenInvestigation,
 }: {
   wallet: WalletIntelligenceRecord;
+  alerts: FraudAlertRecord[];
+  cases: CaseRecord[];
   tab: WalletTab;
   onTabChange: (tab: WalletTab) => void;
   onBack: () => void;
