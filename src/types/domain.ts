@@ -8,7 +8,7 @@ export type TransactionType =
 
 export type TransactionStatus = "Completed" | "Pending" | "Flagged";
 
-export type DemoRecordType = "transaction" | "wallet" | "alert" | "case";
+export type DemoRecordType = "transaction" | "wallet" | "alert" | "case" | "agent" | "merchant";
 
 export type DemoRecordReference = {
   type: DemoRecordType;
@@ -72,7 +72,19 @@ export type AlertRecord = {
   score: number;
 };
 
-export type CaseStatus = "Open" | "In Review" | "Resolved";
+export type AlertCategory =
+  | "Rapid fund movement"
+  | "Mule-wallet behaviour"
+  | "Circular transaction patterns"
+  | "Transaction structuring"
+  | "Shared intermediary"
+  | "Unusual transaction volume"
+  | "Suspicious network clusters";
+
+export type CaseStatus = "New" | "Assigned" | "Under Investigation" | "Escalated" | "Resolved" | "Closed";
+
+export type CaseNote = { id: string; text: string; author: string; at: string };
+export type CaseActivityEvent = { id: string; at: string; actor: string; action: string; details: string };
 
 export type CaseRecord = {
   id: string;
@@ -85,6 +97,8 @@ export type CaseRecord = {
   updatedAt: string;
   relatedAlertIds: string[];
   relatedEntityIds: string[];
+  notes?: CaseNote[];
+  activityHistory?: CaseActivityEvent[];
 };
 
 export type AgentProfile = {

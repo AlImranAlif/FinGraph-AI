@@ -7,7 +7,7 @@ import { alerts } from "@/data/mock/dashboard";
 import { cases } from "@/data/mock/cases";
 import { transactions } from "@/data/mock/transactions";
 import { wallets } from "@/data/mock/wallets";
-import { formatBDT } from "@/lib/format";
+import { formatBDT, formatUserDate } from "@/lib/format";
 import { getRelatedTransactions, summarizeEntityActivity } from "@/lib/transactions";
 import type { AlertRecord, TransactionRecord } from "@/types/domain";
 import {
@@ -215,7 +215,7 @@ export function TransactionDetailsDrawer({
             </div>
             <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2">
               <div><dt className="text-[9px] uppercase tracking-wide text-muted">Transaction type</dt><dd className="mt-1 text-xs font-medium text-primary">{transaction.type}</dd></div>
-              <div><dt className="text-[9px] uppercase tracking-wide text-muted">Timestamp</dt><dd className="mt-1 font-mono text-[11px] text-primary">{transaction.time}</dd></div>
+              <div><dt className="text-[9px] uppercase tracking-wide text-muted">Timestamp</dt><dd className="mt-1 font-mono text-[11px] text-primary">{formatUserDate(transaction.time, true)}</dd></div>
             </dl>
           </section>
 
@@ -260,7 +260,7 @@ export function TransactionDetailsDrawer({
 
           <section aria-labelledby="related-transactions-heading">
             <div className="mb-3 flex items-center justify-between gap-3"><div><h3 id="related-transactions-heading" className="text-xs font-semibold text-primary">Related transactions</h3><p className="mt-1 text-[9px] text-secondary">Other sample records sharing either transaction party</p></div><span className="rounded-md border border-border px-2 py-1 text-[9px] text-secondary">{relatedTransactions.length}</span></div>
-            {relatedTransactions.length ? <div className="space-y-2">{relatedTransactions.map((related) => <button key={related.id} type="button" onClick={() => onSelectTransaction(related)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-left transition hover:border-[#3B536B]"><span className="min-w-0"><span className="block truncate font-mono text-[10px] font-semibold text-teal-300">{related.id}</span><span className="mt-1 block truncate text-[9px] text-secondary">{related.sender} → {related.receiver} · {related.time}</span></span><span className="shrink-0 text-right"><span className="block text-[10px] font-semibold text-primary">{formatBDT(related.amount)}</span><span className="mt-1 block"><RiskBadge risk={related.risk} /></span></span></button>)}</div> : <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-[10px] text-secondary">No related synthetic transactions were found.</p>}
+            {relatedTransactions.length ? <div className="space-y-2">{relatedTransactions.map((related) => <button key={related.id} type="button" onClick={() => onSelectTransaction(related)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-left transition hover:border-[#3B536B]"><span className="min-w-0"><span className="block truncate font-mono text-[10px] font-semibold text-teal-300">{related.id}</span><span className="mt-1 block truncate text-[9px] text-secondary">{related.sender} → {related.receiver} · {formatUserDate(related.time, true)}</span></span><span className="shrink-0 text-right"><span className="block text-[10px] font-semibold text-primary">{formatBDT(related.amount)}</span><span className="mt-1 block"><RiskBadge risk={related.risk} /></span></span></button>)}</div> : <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-[10px] text-secondary">No related synthetic transactions were found.</p>}
           </section>
 
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">

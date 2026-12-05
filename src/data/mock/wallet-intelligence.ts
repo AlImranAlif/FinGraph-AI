@@ -60,7 +60,7 @@ export const walletIntelligenceRecords: WalletIntelligenceRecord[] = wallets.map
   );
   const relatedAlerts = alerts.filter((alert) => alert.wallet === wallet.id);
   const relatedCases = cases.filter((record) =>
-    record.status !== "Resolved" && record.relatedEntityIds.includes(wallet.id),
+    !["Resolved", "Closed"].includes(record.status) && record.relatedEntityIds.includes(wallet.id),
   );
   const timestamps = activity.map((record) => record.time).sort();
 

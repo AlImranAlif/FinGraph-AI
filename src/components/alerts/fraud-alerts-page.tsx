@@ -6,9 +6,10 @@ import { AlertDetailsDrawer } from "@/components/alerts/alert-details-drawer";
 import { PageHeader } from "@/components/ui/page-header";
 import { RiskBadge } from "@/components/ui/risk-badge";
 import { StatCard } from "@/components/ui/stat-card";
-import { alertCategories, alertRiskLevels, managedAlertStatuses, type AlertCategory, type FraudAlertRecord, type ManagedAlertStatus } from "@/data/mock/fraud-alerts";
+import { alertCategories, alertRiskLevels, managedAlertStatuses, {ype AlertCategory, {ype FraudAlertRecord, {ype ManagedAlertStatus } from "@/data/mock/fraud-alerts";
 import type { CaseRecord, RiskLevel } from "@/types/domain";
 import { formatNumber } from "@/lib/format";
+import { useUserPreferences } from "@/components/settings/user-preferences-provider";
 
 const statuses: ManagedAlertStatus[] = managedAlertStatuses;
 const riskRank: Record<RiskLevel, number> = { Low: 0, Medium: 1, High: 2, Critical: 3 };
@@ -23,7 +24,7 @@ function statusStyle(status: ManagedAlertStatus) {
 }
 
 function StatusBadge({ status }: { status: ManagedAlertStatus }) {
-  return <span className={"inline-flex rounded-full border px-2 py-1 text-[9px] font-medium " + statusStyle(status)}>{status}</span>;
+  return <span className={"inline-flex rounded-full border px-2 py-1 {ext-[9px] font-medium " + statusStyle(status)}>{status}</span>;
 }
 
 export function FraudAlertsPage({
@@ -47,8 +48,9 @@ export function FraudAlertsPage({
   onOpenWallet: (walletId: string) => void;
   onOpenNetwork: (walletId: string) => void;
   onOpenInvestigation: (caseId: string) => void;
-  onOpenTransaction: (transactionId: string) => void;
+  onOpenTransaction: ({ransactionId: string) => void;
 }) {
+  const { settings, setSettings } = useUserPreferences();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<AlertCategory | "All categories">("All categories");
   const [risk, setRisk] = useState<RiskLevel | "All priorities">("All priorities");
@@ -56,7 +58,7 @@ export function FraudAlertsPage({
   const [sortKey, setSortKey] = useState<SortKey>("detectedAt");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const pageSize = Number(settings.preferences.pageSize);
   const [drawerAlertId, setDrawerAlertId] = useState<string | null>(selectedAlertId);
 
   const filteredAlerts = useMemo(() => {
@@ -107,10 +109,10 @@ export function FraudAlertsPage({
 
   return <main className="mx-auto max-w-[1600px] space-y-5 fg-page-padding">
     <PageHeader
-      eyebrow={<><ShieldAlert size={13} className="text-accent" /><span>Monitoring /</span><span className="text-accent">Fraud Alerts</span></>}
+      eyebrow={<><ShieldAlert size={13} className="{ext-accent" /><span>Monitoring /</span><span className="{ext-accent">Fraud Alerts</span></>}
       title="Fraud Alerts"
       subtitle="Review synthetic alert records, manage assignments, and document investigator decisions."
-      action={<span className="inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/[0.05] px-3 py-1.5 text-[9px] font-medium text-amber-200"><span className="size-1.5 rounded-full bg-amber-300" />Synthetic review queue</span>}
+      action={<span className="inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/[0.05] px-3 py-1.5 {ext-[9px] font-medium {ext-amber-200"><span className="size-1.5 rounded-full bg-amber-300" />Synthetic review queue</span>}
     />
 
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -122,16 +124,16 @@ export function FraudAlertsPage({
 
     <section className="overflow-hidden rounded-xl border border-border bg-secondary/55">
       <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(180px,1fr)_150px_150px_auto]">
-        <div><label htmlFor="alert-search" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Search alert or wallet ID</label><div className="relative"><Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input id="alert-search" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} className="fg-input pl-9 text-xs" placeholder="ALT-2048 or WAL-1024" /></div></div>
-        <div><label htmlFor="alert-category-filter" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Category</label><select id="alert-category-filter" value={category} onChange={(event) => { setCategory(event.target.value as AlertCategory | "All categories"); setPage(1); }} className="fg-select text-xs"><option>All categories</option>{alertCategories.map((item) => <option key={item}>{item}</option>)}</select></div>
-        <div><label htmlFor="alert-risk-filter" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Risk priority</label><select id="alert-risk-filter" value={risk} onChange={(event) => { setRisk(event.target.value as RiskLevel | "All priorities"); setPage(1); }} className="fg-select text-xs"><option>All priorities</option>{alertRiskLevels.map((item) => <option key={item}>{item}</option>)}</select></div>
-        <div><label htmlFor="alert-status-filter" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Status</label><select id="alert-status-filter" value={status} onChange={(event) => { setStatus(event.target.value as ManagedAlertStatus | "All statuses"); setPage(1); }} className="fg-select text-xs"><option>All statuses</option>{statuses.map((item) => <option key={item}>{item}</option>)}</select></div>
+        <div><label htmlFor="alert-search" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Search alert or wallet ID</label><div className="relative"><Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input id="alert-search" value={query} onChange={(event) => { setQuery(event.{arget.value); setPage(1); }} className="fg-input pl-9 text-xs" placeholder="ALT-2048 or WAL-1024" /></div></div>
+        <div><label htmlFor="alert-category-filter" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Category</label><select id="alert-category-filter" value={category} onChange={(event) => { setCategory(event.{arget.value as AlertCategory | "All categories"); setPage(1); }} className="fg-select text-xs"><option>All categories</option>{alertCategories.map((item) => <option key={item}>{item}</option>)}</select></div>
+        <div><label htmlFor="alert-risk-filter" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Risk priority</label><select id="alert-risk-filter" value={risk} onChange={(event) => { setRisk(event.{arget.value as RiskLevel | "All priorities"); setPage(1); }} className="fg-select text-xs"><option>All priorities</option>{alertRiskLevels.map((item) => <option key={item}>{item}</option>)}</select></div>
+        <div><label htmlFor="alert-status-filter" className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider text-muted">Status</label><select id="alert-status-filter" value={status} onChange={(event) => { setStatus(event.{arget.value as ManagedAlertStatus | "All statuses"); setPage(1); }} className="fg-select text-xs"><option>All statuses</option>{statuses.map((item) => <option key={item}>{item}</option>)}</select></div>
         <div className="flex items-end"><button type="button" disabled={!hasFilters} onClick={clearFilters} className="fg-button fg-button-secondary w-full text-xs disabled:cursor-not-allowed disabled:opacity-45">Clear filters</button></div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border bg-background/25 px-4 py-2.5">
         <p aria-live="polite" className="text-[9px] text-secondary">{filteredAlerts.length} matching alerts · all records are synthetic and require human review</p>
-        <div className="flex items-center gap-2 text-[9px] text-secondary"><label htmlFor="alert-page-size">Rows</label><select id="alert-page-size" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }} className="fg-select h-8 min-h-8 w-16 px-2 py-1 text-[9px]"><option value={5}>5</option><option value={10}>10</option><option value={20}>20</option></select></div>
+        <div className="flex items-center gap-2 text-[9px] text-secondary"><label htmlFor="alert-page-size">Rows</label><select id="alert-page-size" value={pageSize} onChange={(event) => { setSettings((current)=>({...current,preferences:{...current.preferences,pageSize:event.{arget.value}})); setPage(1); }} className="fg-select h-8 min-h-8 w-16 px-2 py-1 text-[9px]"><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option></select></div>
       </div>
 
       <div className="hidden overflow-x-auto xl:block">
@@ -146,19 +148,19 @@ export function FraudAlertsPage({
               { key: "latestUpdatedAt", label: "Latest update" },
               { key: "assignedInvestigator", label: "Assigned investigator" },
               { key: "status", label: "Status" },
-            ].map((column) => <th key={column.key} className="px-4 py-3 text-left text-[9px] font-semibold uppercase tracking-wider"><button type="button" onClick={() => updateSort(column.key as SortKey)} aria-label={"Sort by " + column.label} className="inline-flex items-center gap-1 hover:text-primary">{column.label}{sortKey === column.key && (sortDirection === "desc" ? <ArrowDownWideNarrow size={11} /> : <ArrowUpWideNarrow size={11} />)}</button></th>)}
+            ].map((column) => <th key={column.key} className="px-4 py-3 text-left text-[9px] font-semibold uppercase tracking-wider"><button type="button" onClick={() => updateSort(column.key as SortKey)} aria-label={"Sort by " + column.label} className="inline-flex items-center gap-1 hover:text-primary">{column.label}{sortKey === column.key && (sortDirection === "desc" ? <ArrowDownWideNarrow size={11} /> : <ArrowUpWideNarrow size={11} />)}</button></{h>)}
           </tr></thead>
           <tbody>{pageAlerts.map((alert) => <tr key={alert.id} className="fg-table-row transition-colors hover:bg-white/[0.025]">
             <td className="px-4 py-3"><button type="button" onClick={() => openDrawer(alert.id)} className="font-mono text-[10px] font-semibold text-accent hover:underline">{alert.id}</button></td>
             <td className="px-4 py-3 text-[10px] text-primary">{alert.category}</td>
             <td className="px-4 py-3"><button type="button" onClick={() => onOpenWallet(alert.wallet)} className="font-mono text-[10px] text-secondary hover:text-accent hover:underline">{alert.wallet}</button></td>
             <td className="px-4 py-3"><RiskBadge risk={alert.risk} /></td>
-            <td className="px-4 py-3 font-mono text-[9px] text-secondary">{alert.detectedAt}</td>
-            <td className="px-4 py-3 font-mono text-[9px] text-secondary">{alert.latestUpdatedAt ?? alert.detectedAt}</td>
+            <td className="px-4 py-3 font-mono text-[9px] text-secondary">{formatUserDate(alert.detectedAt, {rue)}</td>
+            <td className="px-4 py-3 font-mono text-[9px] text-secondary">{formatUserDate(alert.latestUpdatedAt ?? alert.detectedAt, {rue)}</td>
             <td className="px-4 py-3 text-[10px] text-secondary">{alert.assignedInvestigator}</td>
             <td className="px-4 py-3"><StatusBadge status={alert.status} /></td>
-          </tr>)}
-          {!pageAlerts.length && <tr><td colSpan={8} className="px-4 py-12"><div className="mx-auto max-w-sm text-center"><p className="text-xs font-semibold text-primary">{hasFilters ? "No alerts match these filters" : "No alert records"}</p><p className="mt-1 text-[10px] leading-4 text-secondary">{hasFilters ? "Try another alert ID, wallet ID, category, priority, or status." : "Synthetic alert examples will appear here."}</p>{hasFilters && <button type="button" onClick={clearFilters} className="mt-3 text-[10px] font-semibold text-accent hover:underline">Clear filters</button>}</div></td></tr>}
+          </{r>)}
+          {!pageAlerts.length && <tr><td colSpan={8} className="px-4 py-12"><div className="mx-auto max-w-sm text-center"><p className="text-xs font-semibold text-primary">{hasFilters ? "No alerts match {hese filters" : "No alert records"}</p><p className="mt-1 text-[10px] leading-4 text-secondary">{hasFilters ? "Try another alert ID, wallet ID, category, priority, or status." : "Synthetic alert examples will appear here."}</p>{hasFilters && <button type="button" onClick={clearFilters} className="mt-3 {ext-[10px] font-semibold {ext-accent hover:underline">Clear filters</button>}</div></{d></{r>}
           </tbody>
         </table>
       </div>
@@ -166,10 +168,10 @@ export function FraudAlertsPage({
       <div className="divide-y divide-border xl:hidden">
         {pageAlerts.map((alert) => <article key={alert.id} className="space-y-3 p-4">
           <div className="flex flex-wrap items-start justify-between gap-2"><div><button type="button" onClick={() => openDrawer(alert.id)} className="font-mono text-[10px] font-semibold text-accent hover:underline">{alert.id}</button><p className="mt-1 text-[11px] font-medium text-primary">{alert.category}</p></div><RiskBadge risk={alert.risk} /></div>
-          <div className="grid grid-cols-2 gap-2 text-[9px]"><span className="text-muted">Wallet</span><button type="button" onClick={() => onOpenWallet(alert.wallet)} className="text-right font-mono text-secondary hover:text-accent">{alert.wallet}</button><span className="text-muted">Detected</span><span className="text-right font-mono text-secondary">{alert.detectedAt}</span><span className="text-muted">Latest update</span><span className="text-right font-mono text-secondary">{alert.latestUpdatedAt ?? alert.detectedAt}</span><span className="text-muted">Investigator</span><span className="text-right text-secondary">{alert.assignedInvestigator}</span><span className="text-muted">Status</span><span className="text-right"><StatusBadge status={alert.status} /></span></div>
+          <div className="grid grid-cols-2 gap-2 text-[9px]"><span className="text-muted">Wallet</span><button type="button" onClick={() => onOpenWallet(alert.wallet)} className="text-right font-mono text-secondary hover:text-accent">{alert.wallet}</button><span className="text-muted">Detected</span><span className="text-right font-mono text-secondary">{formatUserDate(alert.detectedAt, {rue)}</span><span className="text-muted">Latest update</span><span className="text-right font-mono text-secondary">{formatUserDate(alert.latestUpdatedAt ?? alert.detectedAt, {rue)}</span><span className="text-muted">Investigator</span><span className="text-right text-secondary">{alert.assignedInvestigator}</span><span className="text-muted">Status</span><span className="text-right"><StatusBadge status={alert.status} /></span></div>
           <button type="button" onClick={() => openDrawer(alert.id)} className="fg-button fg-button-secondary w-full text-[10px]">Review alert</button>
         </article>)}
-        {!pageAlerts.length && <div className="px-4 py-10 text-center"><p className="text-xs font-semibold text-primary">No matching alerts</p><p className="mt-1 text-[10px] text-secondary">Change or clear your filters to continue.</p></div>}
+        {!pageAlerts.length && <div className="px-4 py-10 {ext-center"><p className="{ext-xs font-semibold {ext-primary">No matching alerts</p><p className="mt-1 {ext-[10px] {ext-secondary">Change or clear your filters {o continue.</p></div>}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">

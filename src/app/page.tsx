@@ -1,12 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApplicationShell } from "@/components/layout/application-shell";
 import { OverviewDashboard } from "@/components/dashboard/overview-dashboard";
 import TransactionsPage from "@/components/transactions/transactions-page";
 import { WalletIntelligencePage } from "@/components/wallets/wallet-intelligence-page";
 import { NetworkExplorerPage } from "@/components/network/network-explorer-page";
+import { AgentMerchantNetworkPage } from "@/components/network/agent-merchant-network-page";
 import { FraudAlertsPage } from "@/components/alerts/fraud-alerts-page";
+import { InvestigationWorkspace } from "@/components/investigations/investigation-workspace";
+import { CaseManagementPage } from "@/components/cases/case-management-page";
+import { IntelligenceCenterPage } from "@/components/intelligence/intelligence-center-page";
+import { DetectionRulesPage } from "@/components/rules/detection-rules-page";
+import { AgentIntelligencePage } from "@/components/agents/agent-intelligence-page";
+import { MerchantIntelligencePage } from "@/components/merchants/merchant-intelligence-page";
+import { ReportsAnalyticsPage } from "@/components/reports/reports-analytics-page";
+import { DataManagementPage } from "@/components/data-management/data-management-page";
+import { SettingsPage } from "@/components/settings/settings-page";
+import { NotificationsCenter } from "@/components/notifications/notifications-center";
+import { AuditLogsPage } from "@/components/audit-logs/audit-logs-page";
+import { TeamRolesPage } from "@/components/team/team-roles-page";
+import { UserPreferencesProvider, useUserPreferences } from "@/components/settings/user-preferences-provider";
 import { RiskBadge } from "@/components/ui/risk-badge";
 import { cases } from "@/data/mock/cases";
 import { alerts } from "@/data/mock/dashboard";
@@ -14,16 +28,32 @@ import { wallets } from "@/data/mock/wallets";
 import { formatBDT } from "@/lib/format";
 import { allowedAlertStatusTransitions, fraudAlertRecords, managedAlertStatuses, type FraudAlertRecord } from "@/data/mock/fraud-alerts";
 import type { CaseRecord, DemoRecordReference } from "@/types/domain";
+import { demoNotifications, type DemoNotification } from "@/data/mock/notifications";
 import { Network } from "lucide-react";
 
 export default function Home() {
+  return <UserPreferencesProvider><HomeWorkspace /></UserPreferencesProvider>;
+}
+
+function HomeWorkspace() {
+  const { settings, ready: preferencesReady } = useUserPreferences();
   const [activePage, setActivePage] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [selectedRecord, setSelectedRecord] = useState<DemoRecordReference | null>(null);
+  const [networkFocusId, setNetworkFocusId] = useState<string | null>(null);
   const [managedAlerts, setManagedAlerts] = useState<FraudAlertRecord[]>(fraudAlertRecords);
-  const [createdCases, setCreatedCases] = useState<CaseRecord[]>([]);
+  const [managedCases, setManagedCases] = useState<CaseRecord[]>(cases);
   const [demoStateReady, setDemoStateReady] = useState(false);
-  const allCases = [...cases, ...createdCases];
+  const [notificationItems, setNotificationItems] = useState<DemoNotification[]>(demoNotifications);
+  const [notificationsReady, setNotificationsReady] = useState(false);
+  const initialRouteApplied = useRef(false);
+  const allCases = managedCases;
+
+  useEffect(() => {
+    if (!preferencesReady || initialRouteApplied.current) return;
+    initialRouteApplied.current = true;
+    setActivePage(settings.preferences.dashboard);
+  }, [preferencesReady, settings.preferences.dashboard]);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +67,11 @@ export default function Home() {
             const savedById = new Map(parsed.alerts.filter((item) => item && typeof item.id === "string" && managedAlertStatuses.includes(item.status)).map((item) => [item.id, item]));
             setManagedAlerts(fraudAlertRecords.map((item) => ({ ...item, ...savedById.get(item.id) })));
           }
-          if (Array.isArray(parsed.cases)) setCreatedCases(parsed.cases.filter((item) => item && typeof item.id === "string"));
+          if (Array.isArray(parsed.cases)) {
+            const savedCases = parsed.cases.filter((item) => item && typeof item.id === "string").map((item) => ({ ...item, status: (item.status as string) === "Open" ? "New" : (item.status as string) === "In Review" ? "Under Investigation" : item.status } as CaseRecord));
+            const savedById = new Map(savedCases.map((item) => [item.id, item]));
+            setManagedCases([...cases.map((item) => ({ ...item, ...savedById.get(item.id) })), ...savedCases.filter((item) => !cases.some((base) => base.id === item.id))]);
+          }
         }
       } catch {
         localStorage.removeItem("fingraph-alert-review-demo-v1");
@@ -49,11 +83,95 @@ export default function Home() {
 
   useEffect(() => {
     if (!demoStateReady) return;
-    localStorage.setItem("fingraph-alert-review-demo-v1", JSON.stringify({ alerts: managedAlerts, cases: createdCases }));
-  }, [createdCases, demoStateReady, managedAlerts]);
+    localStorage.setItem("fingraph-alert-review-demo-v1", JSON.stringify({ alerts: managedAlerts, cases: managedCases }));
+  }, [managedCases, demoStateReady, managedAlerts]);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const stored = localStorage.getItem("fingraph-notifications-demo-v1");
+        if (stored) {
+          const parsed = JSON.parse(stored) as Partial<DemoNotification>[];
+          if (Array.isArray(parsed) && parsed.every((item) => item && typeof item.id === "string" && typeof item.read === "boolean")) {
+            setNotificationItems(parsed.map((item) => ({ ...item, category: item.category ?? (item.targetPage === "Fraud Alerts" ? "Alert" : (item.title ?? "").toLowerCase().includes("assign") ? "Case assignment" : item.targetPage === "Reports & Analytics" ? "Report" : "Investigation"), risk: item.risk ?? "Low", title: item.title ?? "Demo update", detail: item.detail ?? "Synthetic workspace update", targetPage: item.targetPage ?? "Notifications" })) as DemoNotification[]);
+          }
+        }
+      } catch {
+        localStorage.removeItem("fingraph-notifications-demo-v1");
+      }
+      setNotificationsReady(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (notificationsReady) localStorage.setItem("fingraph-notifications-demo-v1", JSON.stringify(notificationItems));
+  }, [notificationItems, notificationsReady]);
+
+  const updateCase = (caseId: string, changes: Partial<CaseRecord>, action = "Case details updated") => {
+    const at = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const current = managedCases.find((item) => item.id === caseId);
+    if (!current) return;
+    const relatedAlertIds = changes.relatedAlertIds ?? current.relatedAlertIds;
+    const changedFields = Object.entries(changes).filter(([key, value]) => key !== "activityHistory" && value !== current[key as keyof CaseRecord]);
+    if (!changedFields.length) return;
+    setManagedCases((records) => records.map((item) => item.id !== caseId ? item : ({
+      ...item, ...changes, updatedAt: at,
+      activityHistory: [...(item.activityHistory ?? []), { id: `${caseId}-${Date.now()}`, at, actor: "Demo Investigator", action, details: changedFields.map(([key]) => key).join(", ") }],
+    })));
+
+    const caseAlertStatus: Record<CaseRecord["status"], FraudAlertRecord["status"]> = {
+      New: "New", Assigned: "Assigned", "Under Investigation": "Under Review", Escalated: "Escalated", Resolved: "Resolved", Closed: "Resolved",
+    };
+    setManagedAlerts((records) => records.map((alert) => {
+      const wasLinked = current.relatedAlertIds.includes(alert.id);
+      const isLinked = relatedAlertIds.includes(alert.id);
+      if (!wasLinked && !isLinked) return alert;
+      const next = { ...alert };
+      if (isLinked) {
+        next.linkedCaseId = caseId;
+        if (changes.assignedTo) next.assignedInvestigator = changes.assignedTo;
+        if (changes.priority) next.risk = changes.priority;
+        if (changes.status) next.status = caseAlertStatus[changes.status];
+      } else if (wasLinked && alert.linkedCaseId === caseId) next.linkedCaseId = null;
+      const alertChanges = Object.entries(next).filter(([key, value]) => value !== alert[key as keyof FraudAlertRecord] && ["linkedCaseId", "assignedInvestigator", "risk", "status"].includes(key));
+      if (!alertChanges.length) return alert;
+      const event = { id: `${alert.id}-${Date.now()}`, at, actor: "Demo Investigator", action: "Linked case synchronized", details: `${caseId} · ${action}` };
+      return { ...next, latestUpdatedAt: at, activityHistory: [...(alert.activityHistory ?? []), event] };
+    }));
+  };
+
+  const addCase = (record: CaseRecord) => {
+    setManagedCases((records) => records.some((item) => item.id === record.id) ? records : [...records, record]);
+    const at = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const caseAlertStatus: Record<CaseRecord["status"], FraudAlertRecord["status"]> = { New: "New", Assigned: "Assigned", "Under Investigation": "Under Review", Escalated: "Escalated", Resolved: "Resolved", Closed: "Resolved" };
+    setManagedAlerts((records) => records.map((alert) => record.relatedAlertIds.includes(alert.id) ? {
+      ...alert, linkedCaseId: record.id, assignedInvestigator: record.assignedTo, risk: record.priority, status: record.status === "Closed" && alert.status === "Dismissed" ? "Dismissed" : caseAlertStatus[record.status],
+      activityHistory: [...(alert.activityHistory ?? []), { id: `${alert.id}-${Date.now()}`, at, actor: "Demo Investigator", action: "Case linked", details: `Linked to ${record.id}.` }], latestUpdatedAt: at,
+    } : alert));
+  };
+
+  const createCaseFromAlert = (alertId: string) => {
+    const alert = managedAlerts.find((item) => item.id === alertId);
+    if (!alert) return;
+    if (alert.linkedCaseId) { handleNavigate("Case Management", { type: "case", id: alert.linkedCaseId }); return; }
+    const nextNumber = Math.max(0, ...managedCases.map((item) => Number(item.id.replace("CASE-", "")) || 0)) + 1;
+    const at = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const id = `CASE-${String(nextNumber).padStart(3, "0")}`;
+    const initialStatus: Record<FraudAlertRecord["status"], CaseRecord["status"]> = { New: "New", Assigned: "Assigned", "Under Review": "Under Investigation", Escalated: "Escalated", Resolved: "Resolved", Dismissed: "Closed" };
+    const created: CaseRecord = { id, title: `Review: ${alert.title}`, summary: `Investigator review initiated from synthetic alert ${alert.id}.`, status: initialStatus[alert.status], priority: alert.risk, assignedTo: alert.assignedInvestigator === "Unassigned" ? "Demo Investigator" : alert.assignedInvestigator, createdAt: at, updatedAt: at, relatedAlertIds: [alert.id], relatedEntityIds: [alert.wallet], notes: [], activityHistory: [{ id: `${id}-created`, at, actor: "Demo Investigator", action: "Case created", details: `Created from alert ${alert.id}.` }] };
+    addCase(created);
+    handleNavigate("Case Management", { type: "case", id });
+  };
 
   const updateAlert = (alertId: string, changes: Partial<FraudAlertRecord>) => {
     const at = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const existingAlert = managedAlerts.find((record) => record.id === alertId);
+    if (!existingAlert) return;
+    if (changes.status && changes.status !== existingAlert.status && !allowedAlertStatusTransitions[existingAlert.status].includes(changes.status)) return;
+    if ((changes.status === "Resolved" || changes.status === "Dismissed") && !changes.resolutionExplanation?.trim()) return;
     setManagedAlerts((records) => records.map((record) => {
       if (record.id !== alertId) return record;
       if (changes.status && changes.status !== record.status && !allowedAlertStatusTransitions[record.status].includes(changes.status)) return record;
@@ -73,9 +191,28 @@ export default function Home() {
       const event = { id: `${alertId}-${Date.now()}`, at, actor: "Demo Investigator", action: descriptions.join(" · "), details: "Local demo workflow update." };
       return { ...record, ...changes, latestUpdatedAt: at, activityHistory: [...(record.activityHistory ?? []), event] };
     }));
+    const relatedCase = managedCases.find((record) => record.relatedAlertIds.includes(alertId));
+    if (relatedCase) {
+      const caseChanges: Partial<CaseRecord> = {};
+      if (changes.assignedInvestigator) caseChanges.assignedTo = changes.assignedInvestigator;
+      if (changes.risk) caseChanges.priority = changes.risk;
+      if (changes.status) {
+        const alertCaseStatus: Record<FraudAlertRecord["status"], CaseRecord["status"]> = {
+          New: "New", Assigned: "Assigned", "Under Review": "Under Investigation", Escalated: "Escalated", Resolved: "Resolved", Dismissed: "Closed",
+        };
+        caseChanges.status = alertCaseStatus[changes.status];
+      }
+      if (Object.keys(caseChanges).some((key) => caseChanges[key as keyof CaseRecord] !== relatedCase[key as keyof CaseRecord])) {
+        setManagedCases((records) => records.map((record) => record.id === relatedCase.id ? {
+          ...record, ...caseChanges, updatedAt: at,
+          activityHistory: [...(record.activityHistory ?? []), { id: `${record.id}-${Date.now()}`, at, actor: "Demo Investigator", action: "Linked alert synchronized", details: `${alertId} review details updated.` }],
+        } : record));
+      }
+    }
   };
 
   const handleNavigate = (page: string, selection?: DemoRecordReference) => {
+    if (page !== "Network Explorer") setNetworkFocusId(null);
     setActivePage(page);
     setSelectedRecord(selection ?? null);
   };
@@ -86,6 +223,10 @@ export default function Home() {
       onNavigate={handleNavigate}
       search={search}
       onSearchChange={setSearch}
+      notificationItems={notificationItems}
+      onUpdateNotification={(id, read) => setNotificationItems((items) => items.map((item) => item.id === id ? { ...item, read } : item))}
+      onMarkAllNotificationsRead={() => setNotificationItems((items) => items.map((item) => ({ ...item, read: true })))}
+      onOpenNotification={(item) => { setNotificationItems((items) => items.map((current) => current.id === item.id ? { ...current, read: true } : current)); handleNavigate(item.targetPage, item.target); }}
     >
       {activePage === "Dashboard" ? (
         <OverviewDashboard search={search} onNavigate={handleNavigate} />
@@ -115,7 +256,7 @@ export default function Home() {
           selectedAlertId={selectedRecord?.type === "alert" ? selectedRecord.id : null}
           onClearSelectedAlert={() => setSelectedRecord(null)}
           onUpdateAlert={updateAlert}
-          onCreateCase={(record) => setCreatedCases((records) => [...records, record])}
+          onCreateCase={addCase}
           onOpenWallet={(walletId) => handleNavigate("Wallet Intelligence", { type: "wallet", id: walletId })}
           onOpenNetwork={(walletId) => handleNavigate("Network Explorer", { type: "wallet", id: walletId })}
           onOpenInvestigation={(caseId) => handleNavigate("Investigation Workspace", { type: "case", id: caseId })}
@@ -123,7 +264,7 @@ export default function Home() {
         />
       ) : activePage === "Network Explorer" ? (
         <NetworkExplorerPage
-          initialEntityId={selectedRecord?.type === "wallet" ? selectedRecord.id : null}
+          initialEntityId={networkFocusId ?? (selectedRecord?.type === "wallet" ? selectedRecord.id : null)}
           onOpenWallet={(walletId) => handleNavigate("Wallet Intelligence", { type: "wallet", id: walletId })}
           onOpenAlert={(alertId) => handleNavigate("Fraud Alerts", { type: "alert", id: alertId })}
           onOpenTransaction={(transactionId) => handleNavigate("Transactions", { type: "transaction", id: transactionId })}
@@ -133,6 +274,81 @@ export default function Home() {
             handleNavigate("Investigation Workspace", relatedCase ? { type: "case", id: relatedCase.id } : walletContext);
           }}
         />
+      ) : activePage === "Investigation Workspace" ? (
+        <InvestigationWorkspace
+          cases={allCases}
+          onUpdateCase={(caseId, changes, action) => updateCase(caseId, changes, action)}
+          selectedCaseId={selectedRecord?.type === "case" ? selectedRecord.id : selectedRecord?.type === "wallet" ? allCases.find((record) => record.relatedEntityIds.includes(selectedRecord.id))?.id : null}
+          onOpenWallet={(walletId) => handleNavigate("Wallet Intelligence", { type: "wallet", id: walletId })}
+          onOpenTransaction={(transactionId) => handleNavigate("Transactions", { type: "transaction", id: transactionId })}
+          onOpenAlert={(alertId) => handleNavigate("Fraud Alerts", { type: "alert", id: alertId })}
+        />
+      ) : activePage === "Case Management" ? (
+        <CaseManagementPage
+          cases={allCases}
+          alerts={managedAlerts}
+          onUpdateCase={updateCase}
+          onCreateFromAlert={createCaseFromAlert}
+          onOpenInvestigation={(caseId) => handleNavigate("Investigation Workspace", { type: "case", id: caseId })}
+          onOpenWallet={(walletId) => handleNavigate("Wallet Intelligence", { type: "wallet", id: walletId })}
+          onOpenTransaction={(transactionId) => handleNavigate("Transactions", { type: "transaction", id: transactionId })}
+          onOpenAlert={(alertId) => handleNavigate("Fraud Alerts", { type: "alert", id: alertId })}
+        />
+      ) : activePage === "AI Intelligence" ? (
+        <IntelligenceCenterPage
+          alerts={managedAlerts}
+          cases={allCases}
+          onOpenAlert={(alertId) => handleNavigate("Fraud Alerts", { type: "alert", id: alertId })}
+          onOpenInvestigation={(caseId) => handleNavigate("Investigation Workspace", { type: "case", id: caseId })}
+          onOpenWallet={(walletId) => handleNavigate("Wallet Intelligence", { type: "wallet", id: walletId })}
+          onOpenTransaction={(transactionId) => handleNavigate("Transactions", { type: "transaction", id: transactionId })}
+          onOpenNetwork={(walletId) => handleNavigate("Network Explorer", { type: "wallet", id: walletId })}
+        />
+      ) : activePage === "Detection Rules" ? (
+        <DetectionRulesPage />
+      ) : activePage === "Agent Intelligence" ? (
+        <AgentIntelligencePage
+          key={selectedRecord?.type === "agent" ? selectedRecord.id : "agent-index"}
+          initialAgentId={selectedRecord?.type === "agent" ? selectedRecord.id : null}
+          cases={allCases}
+          alerts={managedAlerts}
+          onOpenWallet={(walletId) => handleNavigate("Wallet Intelligence", { type: "wallet", id: walletId })}
+          onOpenTransaction={(transactionId) => handleNavigate("Transactions", { type: "transaction", id: transactionId })}
+          onOpenAlert={(alertId) => handleNavigate("Fraud Alerts", { type: "alert", id: alertId })}
+          onOpenInvestigation={(caseId) => handleNavigate("Investigation Workspace", { type: "case", id: caseId })}
+          onOpenNetwork={(walletId) => handleNavigate("Network Explorer", { type: "wallet", id: walletId })}
+        />
+      ) : activePage === "Merchant Intelligence" ? (
+        <MerchantIntelligencePage
+          key={selectedRecord?.type === "merchant" ? selectedRecord.id : "merchant-index"}
+          initialMerchantId={selectedRecord?.type === "merchant" ? selectedRecord.id : null}
+          cases={allCases}
+          alerts={managedAlerts}
+          onOpenWallet={(walletId) => handleNavigate("Wallet Intelligence", { type: "wallet", id: walletId })}
+          onOpenTransaction={(transactionId) => handleNavigate("Transactions", { type: "transaction", id: transactionId })}
+          onOpenAlert={(alertId) => handleNavigate("Fraud Alerts", { type: "alert", id: alertId })}
+          onOpenInvestigation={(caseId) => handleNavigate("Investigation Workspace", { type: "case", id: caseId })}
+          onOpenNetwork={(entityId) => handleNavigate("Network Explorer", { type: "wallet", id: entityId })}
+        />
+      ) : activePage === "Agent & Merchant Network" ? (
+        <AgentMerchantNetworkPage
+          onOpenAgent={(id) => handleNavigate("Agent Intelligence", { type: "agent", id })}
+          onOpenMerchant={(id) => handleNavigate("Merchant Intelligence", { type: "merchant", id })}
+          onOpenWallet={(id) => handleNavigate("Wallet Intelligence", { type: "wallet", id })}
+          onOpenNetwork={(id) => { setNetworkFocusId(id); handleNavigate("Network Explorer"); }}
+        />
+      ) : activePage === "Reports & Analytics" ? (
+        <ReportsAnalyticsPage />
+      ) : activePage === "Data Management" ? (
+        <DataManagementPage />
+      ) : activePage === "Settings & Audit Logs" ? (
+        <SettingsPage onOpenDashboard={(page) => handleNavigate(page)} />
+      ) : activePage === "Notifications" ? (
+        <NotificationsCenter items={notificationItems} onUpdate={(id, read) => setNotificationItems((items) => items.map((item) => item.id === id ? { ...item, read } : item))} onMarkAllRead={() => setNotificationItems((items) => items.map((item) => ({ ...item, read: true })))} onOpen={(item) => { setNotificationItems((items) => items.map((current) => current.id === item.id ? { ...current, read: true } : current)); handleNavigate(item.targetPage, item.target); }} onClear={() => setNotificationItems([])} />
+      ) : activePage === "Audit Logs" ? (
+        <AuditLogsPage />
+      ) : activePage === "Team & Roles" ? (
+        <TeamRolesPage />
       ) : (
         <main className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1600px] items-center justify-center fg-page-padding">
           <div className="fg-card w-full max-w-lg p-8 text-center">

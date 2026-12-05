@@ -5,7 +5,7 @@ import { RiskBadge } from "@/components/ui/risk-badge";
 import { alerts, networks } from "@/data/mock/dashboard";
 import { dashboardActivity } from "@/data/mock/dashboard-activity";
 import { cases } from "@/data/mock/cases";
-import { formatBDT, formatNumber } from "@/lib/format";
+import { formatBDT, formatNumber, formatUserDate } from "@/lib/format";
 import type { DemoRecordReference, RiskLevel } from "@/types/domain";
 import {
   Activity,
@@ -402,7 +402,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
                     <td className="px-3 py-3 font-mono text-[10px] text-secondary">{alert.wallet}</td>
                     <td className="px-3 py-3"><RiskBadge risk={alert.risk} /></td>
                     <td className="px-3 py-3 text-[10px] font-semibold text-primary">{alert.score}<span className="font-normal text-muted"> / 100</span></td>
-                    <td className="px-3 py-3 text-[10px] text-secondary">{alert.time}</td>
+                    <td className="px-3 py-3 text-[10px] text-secondary">{formatUserDate(alert.time, true)}</td>
                   </tr>
                 ))}
                 {!filteredAlerts.length && <tr><td colSpan={5} className="px-4 py-8 text-center text-xs text-secondary">No synthetic alerts match the current search and risk filters.</td></tr>}
@@ -439,7 +439,7 @@ export function OverviewDashboard({ search, onNavigate }: OverviewDashboardProps
             {recentCases.map((record) => (
               <button key={record.id} type="button" onClick={() => onNavigate("Case Management", { type: "case", id: record.id })} className="flex w-full items-start gap-3 rounded-lg px-2 py-3 text-left transition hover:bg-white/[0.035]">
                 <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-400/10 text-teal-300"><Clock3 size={13} /></span>
-                <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-primary"><span>{record.title}</span><span className="font-mono text-[9px] text-muted">{record.id}</span></span><span className="mt-1 block text-[10px] leading-4 text-secondary">{record.status} · assigned to {record.assignedTo} · updated {record.updatedAt}</span></span>
+                <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-primary"><span>{record.title}</span><span className="font-mono text-[9px] text-muted">{record.id}</span></span><span className="mt-1 block text-[10px] leading-4 text-secondary">{record.status} · assigned to {record.assignedTo} · updated {formatUserDate(record.updatedAt, true)}</span></span>
                 <RiskBadge risk={record.priority} />
               </button>
             ))}

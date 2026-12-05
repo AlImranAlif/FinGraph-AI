@@ -10,7 +10,8 @@ import { TransactionDetailsDrawer } from "@/components/transactions/transaction-
 import { TransactionAnalytics } from "@/components/transactions/transaction-analytics";
 import { transactions } from "@/data/mock/transactions";
 import { wallets } from "@/data/mock/wallets";
-import { formatBDT } from "@/lib/format";
+import { formatBDT, formatUserDate } from "@/lib/format";
+import { useUserPreferences } from "@/components/settings/user-preferences-provider";
 import {
   filterTransactions,
   paginateTransactions,
@@ -69,6 +70,7 @@ export default function TransactionsPage({
   onOpenAlert?: (alertId: string) => void;
   onOpenInvestigation?: (caseId?: string) => void;
 } = {}) {
+  const { settings, setSettings } = useUserPreferences();
   const [query, setQuery] = useState("");
   const [dateRange, setDateRange] = useState<TransactionDateRange>("All dates");
   const [risk, setRisk] = useState<RiskLevel | "All Risk Levels">("All Risk Levels");
@@ -79,7 +81,7 @@ export default function TransactionsPage({
   const [sortBy, setSortBy] = useState<TransactionSortKey>("time");
   const [sortDirection, setSortDirection] = useState<TransactionSortDirection>("desc");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(6);
+  const pageSize = Number(settings.preferences.pageSize);
   const [isLoading, setIsLoading] = useState(true);
   const [locallySelected, setLocallySelected] = useState<TransactionRecord | null>(null);
   const selected = selectedTransactionId
@@ -351,8 +353,8 @@ export default function TransactionsPage({
         </div>
         <label className="flex items-center gap-2 text-[10px] text-secondary">
           Rows per page
-          <select aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }} className="fg-select h-8 px-2 text-[10px] text-slate-300">
-            <option value={5}>5</option><option value={10}>10</option><option value={20}>20</option><option value={50}>50</option>
+          <select aria-label="Rows per page" value={pageSize} onChange={(event) => { setSettings((current)=>({...current,preferences:{...current.preferences,pageSize:event.target.value}})); setPage(1); }} className="fg-select h-8 px-2 text-[10px] text-slate-300">
+            <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option>
           </select>
         </label>
       </div>
@@ -369,7 +371,7 @@ export default function TransactionsPage({
           ) : visibleTransactions.map((transaction) => (
             <article key={transaction.id} className="rounded-lg border border-border bg-background/40 p-3">
               <div className="flex items-start justify-between gap-2">
-                <div><p className="font-mono text-[11px] font-semibold text-teal-300">{transaction.id}</p><p className="mt-1 text-[9px] text-muted">{transaction.time}</p></div>
+                <div><p className="font-mono text-[11px] font-semibold text-teal-300">{transaction.id}</p><p className="mt-1 text-[9px] text-muted">{formatUserDate(transaction.time, true)}</p></div>
                 <RiskBadge risk={transaction.risk} />
               </div>
               <div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-semibold text-primary">{formatBDT(transaction.amount)}</span><StatusBadge value={transaction.status} /></div>
@@ -437,7 +439,7 @@ export default function TransactionsPage({
                     <StatusBadge value={transaction.status} />
                   </td>
 
-                  <td className="px-5 py-4 text-xs text-slate-400">{transaction.time}</td>
+                  <td className="px-5 py-4 text-xs text-slate-400">{formatUserDate(transaction.time, true)}</td>
 
                   <td className="px-5 py-4">
                     <button

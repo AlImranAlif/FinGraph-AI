@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { navigation } from "@/config/navigation";
 import { alerts } from "@/data/mock/dashboard";
 import { cases } from "@/data/mock/cases";
-import { demoNotifications } from "@/data/mock/notifications";
 import { transactions } from "@/data/mock/transactions";
 import { wallets } from "@/data/mock/wallets";
 import { formatBDT } from "@/lib/format";
@@ -29,6 +28,10 @@ type ApplicationShellProps = {
   search: string;
   onSearchChange: (value: string) => void;
   children: ReactNode;
+  notificationItems: DemoNotification[];
+  onUpdateNotification: (id: string, read: boolean) => void;
+  onMarkAllNotificationsRead: () => void;
+  onOpenNotification: (notification: DemoNotification) => void;
 };
 
 type GlobalSearchResult = {
@@ -123,6 +126,10 @@ export function ApplicationShell({
   search,
   onSearchChange,
   children,
+  notificationItems,
+  onUpdateNotification,
+  onMarkAllNotificationsRead,
+  onOpenNotification,
 }: ApplicationShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -130,7 +137,6 @@ export function ApplicationShell({
   const [desktopSearchFocused, setDesktopSearchFocused] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [notificationItems, setNotificationItems] = useState<DemoNotification[]>(demoNotifications);
   const [demoSessionEnded, setDemoSessionEnded] = useState(false);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
@@ -223,11 +229,7 @@ export function ApplicationShell({
 
   const selectSearchResult = (result: GlobalSearchResult) => navigateTo(result.page, result.target, true);
   const unreadCount = notificationItems.filter((item) => !item.read).length;
-  const markNotificationRead = (id: string) => setNotificationItems((items) => items.map((item) => item.id === id ? { ...item, read: true } : item));
-  const openNotification = (notification: DemoNotification) => {
-    markNotificationRead(notification.id);
-    navigateTo(notification.targetPage, notification.target);
-  };
+  const openNotification = (notification: DemoNotification) => onOpenNotification(notification);
 
   return (
     <main className="min-h-screen bg-background text-primary">
@@ -517,7 +519,7 @@ export function ApplicationShell({
                           Synthetic alerts and investigation updates
                         </p>
                       </div>
-                      <button type="button" disabled={unreadCount === 0} onClick={() => setNotificationItems((items) => items.map((item) => ({ ...item, read: true })))} className="text-[9px] font-semibold text-teal-300 disabled:text-muted">Mark all read</button>
+                      <button type="button" disabled={unreadCount === 0} onClick={onMarkAllNotificationsRead} className="text-[9px] font-semibold text-teal-300 disabled:text-muted">Mark all read</button>
                     </div>
                     <div className="divide-y divide-border">
                       {notificationItems.length === 0 ? <p className="px-2 py-5 text-center text-xs text-secondary">You&apos;re all caught up.</p> : notificationItems.map((notification) => (
@@ -531,10 +533,11 @@ export function ApplicationShell({
                             <span className="mt-1 block text-[10px] leading-4 text-secondary">{notification.detail}</span>
                             <span className="mt-1 block text-[9px] text-muted">Open {notification.targetPage}</span>
                           </button>
-                          {!notification.read && <button type="button" aria-label={`Mark ${notification.title} as read`} onClick={() => markNotificationRead(notification.id)} className="shrink-0 px-1 text-[9px] text-teal-300 hover:text-teal-200">Mark read</button>}
+                          <button type="button" aria-label={`Mark ${notification.title} as ${notification.read ? "unread" : "read"}`} onClick={() => onUpdateNotification(notification.id, !notification.read)} className="shrink-0 px-1 text-[9px] text-teal-300 hover:text-teal-200">{notification.read ? "Mark unread" : "Mark read"}</button>
                         </div>
                       ))}
                     </div>
+                    <button type="button" onClick={() => navigateTo("Notifications")} className="mt-2 w-full border-t border-border pt-2 text-center text-[10px] font-semibold text-teal-300 hover:text-teal-200">Open notifications center</button>
                   </div>
                 )}
               </div>

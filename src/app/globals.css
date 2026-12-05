@@ -20,6 +20,21 @@
   --shadow-card: 0 1px 2px rgb(2 8 23 / 24%);
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f1f5f9;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --border: #cbd5e1;
+  --foreground: #0f172a;
+  --secondary-text: #475569;
+  --muted-text: #64748b;
+  --accent: #0f766e;
+  --warning: #b45309;
+  --critical: #b91c1c;
+  --focus-ring: rgb(15 118 110 / 65%);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -335,6 +350,47 @@ textarea:disabled {
 }
 
 @media print {
+  @page {
+    size: auto;
+    margin: 16mm;
+  }
+
+  body.fg-report-printing {
+    background: white !important;
+  }
+
+  body.fg-report-printing * {
+    visibility: hidden !important;
+  }
+
+  body.fg-report-printing .fg-report-print-target,
+  body.fg-report-printing .fg-report-print-target * {
+    visibility: visible !important;
+  }
+
+  body.fg-report-printing .fg-report-print-target {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    z-index: 99999 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: white !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+  }
+
+  .fg-report-section,
+  .fg-report-print-target table,
+  .fg-report-print-target li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   aside,
   header button,
   header input,

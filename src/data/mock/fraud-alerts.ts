@@ -1,6 +1,6 @@
 import { alerts } from "@/data/mock/dashboard";
 import { cases } from "@/data/mock/cases";
-import type { AlertRecord, RiskLevel } from "@/types/domain";
+import type { AlertCategory, AlertRecord, RiskLevel } from "@/types/domain";
 
 export const alertCategories = [
   "Rapid fund movement",
@@ -12,7 +12,7 @@ export const alertCategories = [
   "Suspicious network clusters",
 ] as const;
 
-export type AlertCategory = (typeof alertCategories)[number];
+export type { AlertCategory } from "@/types/domain";
 export type ManagedAlertStatus = "New" | "Assigned" | "Under Review" | "Escalated" | "Resolved" | "Dismissed";
 export const managedAlertStatuses: ManagedAlertStatus[] = ["New", "Assigned", "Under Review", "Escalated", "Resolved", "Dismissed"];
 export const allowedAlertStatusTransitions: Record<ManagedAlertStatus, ManagedAlertStatus[]> = {
